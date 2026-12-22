@@ -11,7 +11,7 @@ export const EVIDENCE = {
   // foto profil dan bilah status ponsel tidak pernah masuk potongan
   "01_jadwal": {
     file: "assets/data/01_jadwal_mu_vs_forest.png", crop: [0, 992, 1179, 420], focus: [14, 1000, 1150, 405],
-    marks: { ke20: [62, 1250, 196, 140], waktu: [474, 1060, 230, 82] },
+    marks: { ke20: [72, 1314, 168, 78], waktu: [474, 1060, 230, 82] },
   },
   "02_klasemen": {
     file: "assets/data/02_klasemen_mu_20.png", crop: [0, 786, 1179, 981], focus: [0, 1110, 1062, 474],
