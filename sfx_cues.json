@@ -1,5 +1,6 @@
 [
   {"adegan": 1, "detik": 0.12, "momen": "judul MU", "file": "impact", "durasi": 1.3, "volume": 0.2},
+  {"adegan": 1, "detik": 0.33, "momen": "pembuka berita, bilah BERITA TERKINI masuk", "file": "berita_sting", "durasi": 1.4, "volume": 0.22},
   {"adegan": 1, "detik": 1.38, "momen": "masuk stadion", "file": "whoosh", "durasi": 0.6, "volume": 0.35},
   {"adegan": 1, "detik": 1.84, "momen": "judul 11 MERIAM", "file": "impact", "durasi": 1.3, "volume": 0.3},
   {"adegan": 1, "detik": 3.3, "momen": "judul keluar", "file": "whoosh", "durasi": 0.6, "volume": 0.25},
