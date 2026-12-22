@@ -24,5 +24,11 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #060a1
 .berita .ticker { position: absolute; left: 0; top: 146px; width: 900px; height: 66px; background: #6d0710; overflow: hidden; border-radius: 0 0 16px 16px; }
 .berita .ticker div { position: absolute; left: 0; top: 0; white-space: nowrap; color: #fff; font: 32px/67px "Inter Bold"; will-change: transform; }
 .berita .ticker b { color: #ffd91a; font-weight: normal; margin: 0 26px; }
+/* tulisan besar di atas gambar: label ulangan, penghitung, kartu */
+.ulang { position: absolute; left: 40px; top: 178px; display: none; padding: 0 30px 0 26px; height: 84px; background: #d5182a; border-radius: 14px; color: #fff; font: 52px/88px "Lilita One"; letter-spacing: 1px; white-space: nowrap; box-shadow: 0 10px 0 rgba(6, 8, 16, 0.6); }
+.ulang i { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #fff; margin-right: 18px; }
+.hitung { position: absolute; left: 0; top: 176px; width: 980px; display: none; text-align: center; font: 78px/1 "Lilita One"; color: #fff; -webkit-text-stroke: 18px #10131f; paint-order: stroke fill; white-space: nowrap; filter: drop-shadow(0 10px 0 rgba(6, 8, 16, 0.7)); }
+.hitung b { display: block; font: 250px/0.98 "Lilita One"; color: #ffd91a; -webkit-text-stroke: 30px #10131f; }
+.kuning { position: absolute; left: 0; top: 0; width: 170px; height: 238px; margin: -119px 0 0 -85px; display: none; border-radius: 20px; background: linear-gradient(150deg, #ffee5a, #ffcf0a 60%, #eeb400); box-shadow: 0 0 0 7px #fff, 0 18px 24px rgba(0, 0, 0, 0.5); }
 .baris { position: absolute; left: 490px; top: 0; display: none; white-space: nowrap; font: 88px/1 "Lilita One"; color: #fff; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.7)); }
 .baris span { display: inline-block; margin: 0 15px; -webkit-text-stroke: 18px #0b0e1a; paint-order: stroke fill; }

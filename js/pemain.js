@@ -2,7 +2,7 @@
 // Jersey merah polos TANPA logo/sponsor; tidak meniru wajah pemain asli. Nomor 8 memakai ban kapten.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { cermin, createMasFans, muka, NOL, pose, TURUN_L, TURUN_R } from "./masfans.js";
+import { mixPose, cermin, createMasFans, muka, NOL, pose, TURUN_L, TURUN_R } from "./masfans.js";
 import { canvasTexture, clamp, lerp, mesh, rng, smooth, std } from "./util.js";
 
 // bentuk atletis: kaki celana dirampingkan jadi kaus kaki di bawah lutut
@@ -59,21 +59,21 @@ const sepatuGeo = (() => {
   };
 })();
 
-export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "cepak", warnaRambut = "#ffffff", jenggot = 0, kapten = false, kiper = false, tinggi = 1.1, lebar = 0.97 } = {}) {
+export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "cepak", warnaRambut = "#ffffff", jenggot = 0, kapten = false, kiper = false, wasit = false, tinggi = 1.1, lebar = 0.97 } = {}) {
   const luar = new THREE.Group();
   luar.scale.set(lebar, tinggi, lebar);
   parent.add(luar);
   const nadaKulit = new THREE.Color("#d8987a").multiply(new THREE.Color(kulit));
-  const u = { merah: { value: 0 } };
+  const u = { merah: { value: 0 }, gosong: { value: 0 } };
   const m = createMasFans(luar, {
-    shirt: kiper ? "#1fa35a" : "#d10f1e", kilap: kiper ? "#6bf0a0" : "#ff5a4a", kerah: "#f3f1ec", pants: "#ffffff", rambut: warnaRambut,
+    shirt: wasit ? "#17191f" : kiper ? "#1fa35a" : "#d10f1e", kilap: wasit ? "#6a7080" : kiper ? "#6bf0a0" : "#ff5a4a", kerah: wasit ? "#ffd91a" : "#f3f1ec", pants: "#ffffff", rambut: warnaRambut,
     bentuk: BENTUK,
     buang: (n) => /^(sandal|tali|kaki|air)/.test(n) || (rambut !== "jambul" && n === "rambut") || (rambut === "gundul" && n === "dasar rambut"),
     material(M) {
       M.kulit.color.set(kulit);
       warnai(M.kulit, "kulit-pemain", {
-        jenggot: { value: jenggot }, sarung: { value: kiper ? 1 : 0 }, merahMuka: u.merah, wJ: { value: new THREE.Color("#1c0f08") },
-      }, ["uniform float jenggot, sarung, merahMuka; uniform vec3 wJ;", `
+        jenggot: { value: jenggot }, sarung: { value: kiper ? 1 : 0 }, merahMuka: u.merah, gosong: u.gosong, wJ: { value: new THREE.Color("#1c0f08") },
+      }, ["uniform float jenggot, sarung, merahMuka, gosong; uniform vec3 wJ;", `
         { float x2 = vRs.x * vRs.x;
           float batas = 0.968 + 3.2 * x2;
           float jg = (1.0 - smoothstep(batas - 0.012, batas + 0.02, vRs.z)) * smoothstep(0.79, 0.82, vRs.z) * (1.0 - smoothstep(-0.02, 0.05, vRs.y));
@@ -82,13 +82,15 @@ export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "c
           diffuseColor.rgb = mix(diffuseColor.rgb, wJ, jenggot * max(jg, km) * (0.62 + 0.3 * bl));
           float tg = step(0.15, abs(vRs.x)) * step(vRs.z, 0.72) * smoothstep(0.0, 0.006, dot(vec3(abs(vRs.x), vRs.y, vRs.z) - vec3(0.326, 0.0, 0.503), vec3(0.6, 0.0, -0.8)));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.42, 0.03), sarung * tg);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 0.22, 0.16), merahMuka * smoothstep(0.8, 0.9, vRs.z)); }`]);
-      warnai(M.jersey, "jersey-pemain", { tNo: { value: nomorTex(nomor) } }, ["uniform sampler2D tNo;", `
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 0.22, 0.16), merahMuka * smoothstep(0.8, 0.9, vRs.z));
+          float ng = sin(vRs.x * 31.0 + 2.0 * sin(vRs.z * 23.0)) * sin(vRs.z * 27.0 + 1.7 * sin(vRs.x * 19.0)), mt = 1.0 - smoothstep(0.075, 0.1, length(vec2(abs(vRs.x) - 0.105, (vRs.z - 1.12) * 1.05)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.1, 0.09, 0.09), vec3(0.34, 0.27, 0.24), smoothstep(0.1, 0.9, ng)), gosong * smoothstep(0.76, 0.84, vRs.z) * (1.0 - 0.6 * mt)); }`]);
+      warnai(M.jersey, "jersey-pemain", { tNo: { value: nomorTex(wasit ? "" : nomor) } }, ["uniform sampler2D tNo;", `
         { vec2 a = vec2(0.5 - vRs.x / 0.2, (vRs.z - 0.535) / 0.2);
           if (vRsN.y > 0.15 && a.x > 0.0 && a.x < 1.0 && a.y > 0.0 && a.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93), texture2D(tNo, a).a);
           vec2 b = vec2(0.5 + (vRs.x + 0.068) / 0.066, (vRs.z - 0.655) / 0.066);
           if (vRsN.y < -0.15 && b.x > 0.0 && b.x < 1.0 && b.y > 0.0 && b.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93), texture2D(tNo, b).a); }`]);
-      const kk = new THREE.Color(kiper ? "#156b3c" : "#f2f0ea"), ks = new THREE.Color(kiper ? "#1fa35a" : "#17181f");
+      const kk = new THREE.Color(wasit ? "#17191f" : kiper ? "#156b3c" : "#f2f0ea"), ks = new THREE.Color(kiper ? "#1fa35a" : "#17181f");
       warnai(M.celana, "celana-pemain", { wC: { value: kk }, wK: { value: nadaKulit }, wS: { value: ks } }, ["uniform vec3 wC, wK, wS;", `
         diffuseColor.rgb = vRs.z > 0.264 ? wC : vRs.z > 0.226 ? wK : (vRs.z > 0.2 && vRs.z < 0.213) ? vec3(0.92) : wS;`]);
     },
@@ -146,7 +148,7 @@ export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "c
 
   const v = new THREE.Vector3();
   return {
-    ...m, luar,
+    ...m, luar, u,
     /** pose + tempat di dunia; jungkir = putaran seluruh badan [x, y, z] (menyelam, terpental) */
     apply(p, { pos = [0, 0, 0], ry = 0, jungkir = [0, 0, 0] } = {}) {
       luar.position.set(...pos);
@@ -229,6 +231,25 @@ export const GERAK = {
   siaga(t, f = 0) {
     const g = S(t * 5 + f), h = [0.36, -0.17, 0.62 + 0.02 * g, 0.4, -0.5, 0.8, 0.1, 0.85, 0.5, 0.1, 0];
     return pose({ cog: [0.03 * S(t * 2.5 + f), 0, -0.06 - 0.012 * g], cogr: [12, 0, 0], kepala: [-12, 0, 0], kL: [0.09, 0, 0, 0], kR: [-0.09, 0, 0, 0], tL: h, tR: cermin(h), ...muka({ tegang: 0.8 }) });
+  },
+  /** membungkuk menaruh bola di titik putih; k 0..1 */
+  taruh: (t, k) => mixPose(pose({ tL: TURUN_L, tR: TURUN_R, ...muka({ tegang: 0.6 }) }), pose({ cog: [0, 0.09, -0.12], cogr: [34, 0, 0], perut: [16, 0, 0], dada: [14, 0, 0], kepala: [-30, 0, 0], ulur: 0.22, tL: [0.12, -0.47, 0.28, 0, -0.4, -1, 1, 0, 0, 0.2, 0], tR: [-0.12, -0.47, 0.28, 0, -0.4, -1, -1, 0, 0, 0.2, 0], kL: [0.03, 0, 0, 0], kR: [-0.03, 0, 0, 0], ...muka({ tegang: 0.8 }) }), k),
+  /** berteriak sambil menunjuk-nunjuk ke depan */
+  tunjuk(t, f = 0) {
+    const a = t * 9 + f, s = S(a), h = Math.max(0, s), tj = [-0.16, -0.43 - 0.05 * h, 0.76 + 0.09 * s, 0.05, -1, 0.1 + 0.3 * s, -0.2, 0.1, 1, 0.22, 0.2];
+    return pose({ ulur: 0.15, cog: [0, -0.03 * h, 0.012 * h], cogr: [7 + 5 * s, 0, 0], dada: [6 + 5 * s, 0, 8], kepala: [-10 + 6 * S(a + 0.6), 5 * S(t * 3 + f), 0], tR: tj, tL: S(t * 1.7 + f) > 0.2 ? cermin(tj) : [...PINGGANG], sikuL: [0.2, 0, 0], sikuR: [-0.2, 0, 0], kL: [0.05, 0, 0, 0], kR: [-0.05, -0.05, 0, 0], skala: 1 + 0.025 * s, marah: 0.45, ...muka({ kaget: 0.75 + 0.25 * s, tegang: 0.6 }) });
+  },
+  /** selebrasi: melompat dengan dua tangan ke atas */
+  sorak(t, f = 0) {
+    const q = (((t * 1.55 + f) % 1) + 1) % 1, h = q > 0.3 ? 0.3 * S(((q - 0.3) / 0.7) * Math.PI) : 0, a = q < 0.3 ? S((q / 0.3) * Math.PI) : 0, tg = [0.32, -0.08, 1.0 + 0.05 * h, 0.3, -0.1, 1, 1, 0, 0.2, 0.9, 0];
+    return pose({ cog: [0, 0, h - 0.09 * a], cogr: [8 * a, 0, 0], dada: [-6 + 12 * a, 0, 0], kepala: [-9, 5 * S(t * 4 + f), 0], skala: 1 + 0.35 * h - 0.09 * a, kL: [0.02, 0.05 * h, h * 0.95, 90 * h], kR: [-0.02, 0.15 * h, h * 1.05, 120 * h], tL: tg, tR: cermin(tg), sikuL: [0.3, -0.1, 0], sikuR: [-0.3, -0.1, 0], ...muka({ gembira: 1 }) });
+  },
+  /** wasit mengangkat kartu; k 0..1 */
+  kartu: (t, k) => pose({ ulur: 0.35 * k, tR: [lerp(-0.2, -0.42, k), lerp(-0.14, -0.2, k), lerp(0.5, 1.2, k), 0, -0.1, 1, -0.2, 1, 0, 0.75, 0], tL: PINGGANG, sikuL: [0.25, 0, 0], sikuR: [-0.25, -0.1, 0], dada: [-5 * k, 0, -5 * k], kepala: [-5, 4 * S(t * 2), 0], skala: 1 + 0.03 * k, ...muka({ tegang: 0.9 }) }),
+  /** kena bola di kepala lalu terjengkang; u detik sejak kena */
+  terjengkang(u) {
+    const k = clamp(u / 0.4), g = 0.35 * S(u * 9) * Math.exp(-u * 3);
+    return pose({ cogr: [-10 * k, 0, 0], dada: [-14 * k, 8 * g, 0], kepala: [-26 * Math.exp(-u * 4) + 4, 14 * g, 0], tL: [0.42, -0.05, 0.86 - 0.2 * k, 1, 0, 0.3, 0, 0, 1, 0, 0], tR: [-0.42, -0.05, 0.86 - 0.2 * k, -1, 0, 0.3, 0, 0, 1, 0, 0], kL: [0.06, -0.12 * k, 0.12 * k, -25 * k], kR: [-0.06, -0.08 * k, 0.06 * k, -20 * k], ...muka({ kaget: 1 - 0.4 * clamp(u - 0.5), kedip: 0.5 * clamp(u * 2) }) });
   },
   /** melayang terseret bola: tangan dan kaki tertinggal di depan */
   terpental: (t) => pose({ cogr: [16, 0, 0], perut: [22, 0, 0], dada: [18, 0, 0], kepala: [16, 0, 0], tL: [0.17, -0.36, 0.74, 0, -1, 0.1, 1, 0, 0, 0.1, 0], tR: [-0.17, -0.36, 0.74, 0, -1, 0.1, -1, 0, 0, 0.1, 0], kL: [0.04 + 0.02 * S(t * 30), -0.27, 0.27, -10], kR: [-0.04, -0.25, 0.22, -10], ...muka({ kaget: 1 }) }),

@@ -105,3 +105,27 @@ export function kilau(parent, ukuran = 0.4) {
     },
   };
 }
+
+/** lengkung lemparan: a -> b dengan puncak h di atas garis lurus */
+export const busur = (a, b, h, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + 4 * h * k * (1 - k), a[2] + (b[2] - a[2]) * k];
+
+/** jejak angin tipis di belakang bola */
+export function jejak(D, f, t, n = 9, kuat = 0.45) {
+  for (let i = 1; i < n; i++) D.asap.puff(f(t - i * 0.016), 0.09 + 0.012 * i, "#dfe6f4", i, kuat * (1 - i / n));
+}
+
+/** papan skor utuh di atas, tokoh (kalau ada) di depannya; kamera rendah merayap maju. Pusat aksi di x = 0, z = 0 */
+export function papanSkor(D, t, t0, { sisi = 1, reaksi } = {}) {
+  const u = t - t0;
+  D.stadion.set(t, { heboh: 0.55, reaksi });
+  D.stadion.fokus([0, 0, 0], { rad: 5, arah: 0 });
+  const cx = sisi * (0.3 - 0.12 * u);
+  D.stage.aim([cx, 0.55, 6.6 - 0.35 * u], [cx * 0.9, 0.95, 0], { fov: 39, turun: 0.3, roll: sisi * 0.035 * Math.exp(-u * 5) });
+  return { focus: 6.2 - 0.35 * u, range: 4, lembut: 60, bloom: 0.5 };
+}
+
+/** kamera dalam ruang Mas Fans: [kanan, atas, depan] dari kursinya */
+export const diTribun = (D) => {
+  const [x, y, z] = D.tempat.pos, s = Math.sin(D.tempat.ry), c = Math.cos(D.tempat.ry);
+  return ([a, b, d]) => [x + c * a + s * d, y + b, z - s * a + c * d];
+};

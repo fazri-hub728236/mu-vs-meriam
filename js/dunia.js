@@ -4,6 +4,7 @@ import { buatBola, createStadion, kursi, TAMU } from "./stadion.js";
 import { createMeriam } from "./meriam.js";
 import { createHP, createPemain } from "./pemain.js";
 import { createMasFans } from "./masfans.js";
+import { createBalon, createKartu, createSyal, rambutAcak } from "./properti.js";
 import { createBayang } from "./bayang.js";
 import { createAsap, createKilat, createKonfeti, createPercik } from "./efek.js";
 
@@ -13,6 +14,7 @@ export const PEMAIN = {
   sayap: { nomor: 10, rambut: "keriting", kulit: "#a8806a", warnaRambut: "#888888", tinggi: 1.06 },
   botak: { nomor: 3, rambut: "gundul", jenggot: 1, tinggi: 1.15 },
   kuncir: { nomor: 7, rambut: "kuncir", warnaRambut: "#ffcf8a", tinggi: 1.1 },
+  wasit: { nomor: 0, wasit: true, rambut: "cepak", kulit: "#e8c0a4", tinggi: 1.14, lebar: 1.02 },
   kiper: { nomor: 1, kiper: true, rambut: "cepak", kulit: "#c9a08c", tinggi: 1.18 },
 };
 
@@ -32,15 +34,22 @@ export function createDunia(stage) {
   scene.add(fans);
   for (const j of [0, 0.9, 1.8]) stadion.kosongkan(tempat.pos[0] + Math.sin(tempat.ry) * j, tempat.pos[2] + Math.cos(tempat.ry) * j, j ? 0.5 : 0.42);
   const bola = buatBola(scene);
+  const bolas = Array.from({ length: 10 }, () => { const b = bola.clone(); scene.add(b); return b; });
+  const syal = createSyal(scene), balon = createBalon(scene), kartu = createKartu(pemain.wasit), acakFans = rambutAcak(masFans, 5), acakBruno = rambutAcak(pemain.bruno, 8), rambutBruno = pemain.bruno.part["rambut"];
   const asap = createAsap(scene), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene);
   stage.sebelum.push((cam) => (bayang.selesai(), stadion.penonton.susun(cam)));
   return {
-    stage, stadion, meriam, pajangan, pemain, hp, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang,
+    stage, stadion, meriam, pajangan, pemain, hp, bolas, syal, balon, kartu, acakFans, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang,
     /** sembunyikan semua tokoh dan kosongkan efek; adegan menampilkan yang dipakai saja */
     bersih() {
       for (const m of [...meriam, ...pajangan]) m.root.visible = false;
       for (const p of Object.values(pemain)) p.luar.visible = false;
       fans.visible = hp.visible = bola.visible = false;
+      for (const b of bolas) (b.visible = false), b.scale.setScalar(1);
+      bola.scale.setScalar(1);
+      syal.m.visible = balon.g.visible = kartu.visible = acakFans.visible = acakBruno.visible = false;
+      rambutBruno.visible = true;
+      pemain.bruno.u.gosong.value = 0;
       stadion.gawang.jauh.jaring(-1);
       stadion.gawang.dekat.jaring(-1);
       kilat(-1, [0, 0, 0]);
@@ -48,6 +57,21 @@ export function createDunia(stage) {
       asap.mulai();
       percik.mulai();
       bayang.mulai();
+    },
+    /** bola cadangan ke-i di titik p; skala boleh [x, y, z] */
+    pasangBola(i, p, putar = [0, 0, 0], s = 1) {
+      const b = bolas[i];
+      b.visible = true;
+      b.position.set(...p);
+      b.rotation.set(...putar);
+      Array.isArray(s) ? b.scale.set(...s) : b.scale.setScalar(s);
+      bayang.orang([p[0], 0, p[2]], Math.max(0.4, p[1]));
+    },
+    /** wajah dan rambut Bruno gosong */
+    gosongkan() {
+      pemain.bruno.u.gosong.value = 1;
+      acakBruno.visible = true;
+      rambutBruno.visible = false;
     },
     pasangMeriam: (m, p = {}) => {
       m.root.visible = true;
