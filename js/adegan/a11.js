@@ -13,10 +13,10 @@ export function buat(D, { panel, gbr }) {
   const { stadion, stage, meriam, pemain } = D, T = diTribun(D), H = D.hutan, kartu = createCard(panel, "01_jadwal", gbr["01_jadwal"]);
   D.panel.push((t) => kartu.set(t, { a: T11.panel, b: T11.meriam, zoom: [T11.panel + 0.4, T11.panel + 1.6], tilt: -1, marks: { ke20: [T11.ke20 + 0.02, T11.tanggal - 0.03], waktu: [T11.tanggal, T11.meriam] } }));
   const suasana = () => {
-    D.tempatLain("#2a3c5e", 0.046);
-    D.cahaya({ kunci: 1.9, tepi: 2.2, isi: 0.8, env: 0.34, wKunci: "#a9c0ff", wTepi: "#bcd2ff", wLangit: "#6d86c4", wTanah: "#1c2a20" });
+    D.tempatLain("#24365a", 0.03);
+    D.cahaya({ kunci: 2.3, tepi: 2.6, isi: 1.1, env: 0.4, wKunci: "#a9c0ff", wTepi: "#bcd2ff", wLangit: "#6d86c4", wTanah: "#1c2a20" });
   };
-  const kabut = (t, n, z0, z1, kuat) => { for (let i = 0; i < n; i++) { const r = rng(i * 31 + 5), x = (r() - 0.5) * 16 + 1.4 * Math.sin(t * 0.3 + i), z = lerp(z0, z1, r()); D.asap.puff([x, 0.5 + r() * 1.1, z], 1.5 + r() * 1.4, "#8fa4cc", i, kuat * (0.5 + 0.5 * r())); } };
+  const kabut = (t, n, z0, z1, kuat) => { for (let i = 0; i < n; i++) { const r = rng(i * 31 + 5), x = (r() - 0.5) * 16 + 1.4 * Math.sin(t * 0.3 + i), z = lerp(z0, z1, r()); D.asap.puff([x, 0.05 + r() * 0.35, z], 0.75 + r() * 0.75, "#8fa4cc", i, kuat * (0.5 + 0.5 * r())); } };
   /** nomor 8 di jendela memegang peta terbalik; bus di pos, ry */
   const penumpang = (t, pos, ry) => {
     const c = Math.cos(ry), s = Math.sin(ry), a = [0.42, 0.34, 0], p = [pos[0] + a[0] * c + a[2] * s, pos[1] + a[1], pos[2] - a[0] * s + a[2] * c];
@@ -26,6 +26,11 @@ export function buat(D, { panel, gbr }) {
     H.peta.position.set((L[0] + R[0]) / 2 + 0.05 * c, (L[1] + R[1]) / 2 + 0.03, (L[2] + R[2]) / 2 - 0.05 * s);
     H.peta.rotation.set(-0.28, ry + Math.PI / 2, 0.05 * Math.sin(t * 6), "YXZ");
   };
+  /** pemain MU cemas di balik kaca depan bus */
+  const rombongan = (t, pos, ry) => [["botak", -0.36], ["bek", 0.36]].forEach(([n, x], i) => {
+    const c = Math.cos(ry), s = Math.sin(ry), z = 1.72;
+    D.pasangPemain(pemain[n], pose({ kepala: [4, 10 * Math.sin(t * 3.1 + i * 2), 3 * Math.sin(t * 2.3 + i)], mata: [11 * Math.sin(t * 3.1 + i * 2), -3], ...muka({ tegang: 0.95, kaget: 0.35, sedih: 0.3 }) }), { pos: [pos[0] + x * c + z * s, pos[1] + 0.36, pos[2] - x * s + z * c], ry });
+  });
   return (t) => {
     if (t < T11.meriam) { // bus rombongan di depan stadion, lalu panel jadwal
       const u = t - T11.mulai;
@@ -50,11 +55,14 @@ export function buat(D, { panel, gbr }) {
       suasana();
       H.g.visible = true;
       for (const c of H.g.children) c.visible = c !== H.peta && c !== H.tanda;
-      H.jalan([0.35 * Math.sin(u * 1.5), 0.02 * Math.abs(Math.sin(u * 9)), lerp(-19, -9.5, k)], 0.05 * Math.cos(u * 1.5), u * 5);
+      const pos = [0.3 * Math.sin(u * 1.5), 0.02 * Math.abs(Math.sin(u * 9)), lerp(-17.5, -10.5, k)], ry = 0.05 * Math.cos(u * 1.5);
+      H.jalan(pos, ry, u * 5);
+      rombongan(t, pos, ry);
+      H.mata(t);
       stadion.fokus([0, 0, -12], { rad: 11, arah: 0.4 });
       kabut(t, 34, -26, -2, 0.2);
-      stage.aim([1.9 - 0.4 * k, 0.75, -1.5], [0, 1.75, -14], { fov: 46, turun: 0.1 });
-      return { focus: lerp(16, 8, k), range: 30, bloom: 0.8, whip: 0.6 * (1 - seg(t, T11.hutan, T11.hutan + 0.12)) };
+      stage.aim([0.9 - 0.3 * k, 1.35, -0.6], [0, 1.5, -14], { fov: 44, turun: -0.16 });
+      return { focus: lerp(14, 8, k), range: 30, bloom: 0.8, whip: 0.6 * (1 - seg(t, T11.hutan, T11.hutan + 0.12)) };
     }
     if (t < T11.sesat) { // Mas Fans berdoa
       const u = t - T11.doa, [x, , z] = D.tempat.pos;
@@ -70,12 +78,14 @@ export function buat(D, { panel, gbr }) {
     H.g.visible = true;
     for (const c of H.g.children) c.visible = true;
     stadion.fokus([0, 0, 0], { rad: 8, arah: 0.3 });
+    H.mata(t);
     if (t < T11.dekat) { // berputar-putar di depan papan arah
       const u = t - T11.sesat, a = -2.3 + u * 2.7, R = 2.5;
       H.jalan([Math.sin(a) * R, 0, Math.cos(a) * R * 0.95], a + Math.PI / 2, u * 7);
+      rombongan(t, [Math.sin(a) * R, 0, Math.cos(a) * R * 0.95], a + Math.PI / 2);
       penumpang(t, [Math.sin(a) * R, 0, Math.cos(a) * R * 0.95], a + Math.PI / 2);
       kabut(t, 26, -16, 3, 0.16);
-      stage.aim([0.6, 2.6, 14.2], [0, 1.9, 0], { fov: 36, turun: 0.02 });
+      stage.aim([0.6, 2.6, 14.2], [0, 1.9, 0], { fov: 36, turun: -0.12 });
       return { focus: 14, range: 30, bloom: 0.8, whip: 0.6 * (1 - seg(t, T11.sesat, T11.sesat + 0.12)) };
     }
     const u = t - T11.dekat, pos = [0.75 - 0.5 * u, 0.012 * Math.abs(Math.sin(u * 11)), 1.7];
