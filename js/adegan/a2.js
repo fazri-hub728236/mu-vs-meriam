@@ -8,7 +8,7 @@ import { getar } from "./alat.js";
 
 const I0 = KATA.findIndex(([, a]) => Math.abs(a - ADEGAN[1][0]) < 0.01), w = (i) => KATA[I0 + i][1];
 // kata: Peluit0 bunyi1 Pemain2 MU3 pemanasan4 peregangan5 foto6 Meriam7 Langsung8 nembak9 Menit10 tujuh11 satu-nol12 MU13 kebobolan14 ...
-export const T2 = { mulai: ADEGAN[1][0], lari: w(2) - 0.08, regang: w(5) - 0.08, foto: w(6) - 0.1, jepret: w(6) + 0.42, meriam: w(7) - 0.08, dor: w(9) + 0.04, terbang: w(9) + 0.42, kena: w(9) + 0.86, skor: w(12) - 0.12, bengong: w(13) - 0.1, akhir: ADEGAN[1][1] };
+export const T2 = { mulai: ADEGAN[1][0], lari: w(2) - 0.08, regang: w(5) - 0.08, foto: w(6) - 0.1, jepret: w(6) + 0.42, meriam: w(7) - 0.08, dor: w(9) + 0.34, terbang: w(9) + 0.66, kena: w(9) + 1.04, skor: w(12) - 0.12, bengong: w(13) - 0.1, akhir: ADEGAN[1][1] };
 export const SKOR = (t) => (t < T2.skor + 0.25 ? { menit: t < T2.dor ? "1'" : "7'", a: 0, b: 0 } : { menit: "7'", a: 1, b: 0, nyala: 0.5 + 0.5 * Math.cos((t - T2.skor - 0.25) * 14) * Math.exp(-(t - T2.skor) * 0.5) });
 
 const reaksi = [{ jenis: "dentum", mulai: T2.dor, lama: 1.2, asal: [0, -14] }, { jenis: "gol", mulai: T2.kena, lama: 4.5, asal: [0, -LAP.z] }];

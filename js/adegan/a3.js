@@ -13,6 +13,7 @@ const reaksi = [{ jenis: "gol", mulai: T3.gol, lama: 4.2, asal: [0, GZ] }];
 export function buat(D) {
   const { stadion, stage, meriam, pemain, bola } = D, M = meriam[2];
   const tanda = ["?", "?", "?"].map(() => { const m = tulisan(stage.scene, "?", 0.62, { warna: "#ffd91a", tepi: "#10131f" }); m.visible = false; return m; });
+  D.tempelan.push(...tanda);
   let B = null, A = null;
   const jalan = (t) => { // seluruh lintasan bola sebagai fungsi waktu adegan
     if (t < T3.kena) return busur(A, B, 0.5, clamp((t - T3.silang) / (T3.kena - T3.silang)));

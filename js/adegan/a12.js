@@ -6,7 +6,7 @@ import { getar, jalur } from "./alat.js";
 
 const K = (re, a) => KATA.find(([s, d]) => d >= a && re.test(s))[1];
 const mg = K(/^minggu/i, 131);
-export const T12 = { mulai: ADEGAN[11][0], nggak: K(/^Nggak/, 129), tanya: K(/^Sekarang/, 130), kata: [mg - 0.05, K(/^MU/, 133) - 0.05, K(/^MU/, 133) + 0.55], gelembung: [131.4, 132.0, 133.2, 134.0, 134.8], pohon: K(/^Pohon/, 136) - 0.12, follow: K(/^Follow/i, 137) + 0.02, dadah: K(/^Dadah/i, 140), akhir: ADEGAN[11][1] };
+export const T12 = { mulai: ADEGAN[11][0], nggak: K(/^Nggak/, 129), tanya: K(/^Sekarang/, 130), kata: [mg - 0.05, K(/^MU/, 133) - 0.05, K(/^MU/, 133) + 0.55], gelembung: [131.4, 132.0, 132.75, 134.0, 134.8], pohon: K(/^Pohon/, 136) - 0.12, follow: K(/^Follow/i, 137) + 0.02, dadah: K(/^Dadah/i, 140), akhir: ADEGAN[11][1] };
 
 export function buat(D) {
   const { stadion, stage, meriam } = D;

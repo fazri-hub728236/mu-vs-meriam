@@ -47,10 +47,10 @@ export function createDunia(stage) {
     kunci.intensity = c.kunci; tepi.intensity = c.tepi; isi.intensity = c.isi; scene.environmentIntensity = c.env;
     kunci.color.set(c.wKunci); tepi.color.set(c.wTepi); isi.color.set(c.wLangit); isi.groundColor.set(c.wTanah);
   };
-  const asap = createAsap(scene, 1100), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene);
+  const asap = createAsap(scene, 1100), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene), tempelan = [];
   stage.sebelum.push((cam) => (bayang.selesai(), stadion.penonton.susun(cam)));
   return {
-    stage, stadion, meriam, pajangan, pemain, hp, bolas, syal, balon, kartu, acakFans, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang, peluit, tangga, kantor, hutan, pohon, kembang, asapTulis, cahaya,
+    tempelan, stage, stadion, meriam, pajangan, pemain, hp, bolas, syal, balon, kartu, acakFans, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang, peluit, tangga, kantor, hutan, pohon, kembang, asapTulis, cahaya,
     /** tempat selain stadion: stadion disembunyikan, kabut diganti */
     tempatLain(warna, kabut) {
       stadion.grup.visible = false;
@@ -60,6 +60,7 @@ export function createDunia(stage) {
     },
     /** sembunyikan semua tokoh dan kosongkan efek; adegan menampilkan yang dipakai saja */
     bersih() {
+      for (const m of tempelan) m.visible = false; // benda milik satu adegan (mis. tanda tanya) tidak ikut ke adegan lain
       for (const m of [...meriam, ...pajangan]) m.root.visible = false;
       for (const p of Object.values(pemain)) p.luar.visible = false;
       fans.visible = hp.visible = bola.visible = false;

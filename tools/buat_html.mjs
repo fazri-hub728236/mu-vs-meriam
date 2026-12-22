@@ -23,7 +23,7 @@ const musik = (() => {
   return { version: 1, lanes: [{ target: "volume", points: Q.map(([t, v]) => ({ t: +t.toFixed(3), v: +v.toFixed(3) })) }] };
 })();
 // bus akhir: kenaikan level lalu limiter, sasaran -14 LUFS dan puncak di bawah -1 dB
-const BUS = { version: 1, nodes: [{ type: "gain", id: "naik", label: "Level akhir", params: { gain: 1.7 } }, { type: "limiter", id: "batas", label: "Pengaman puncak", params: { limit: -3.6 } }] };
+const BUS = { version: 1, nodes: [{ type: "gain", id: "naik", label: "Level akhir", params: { gain: 1.2 } }, { type: "limiter", id: "batas", label: "Pengaman puncak", params: { limit: -4.2 } }] };
 const json = (o) => JSON.stringify(o).replaceAll('"', "&quot;");
 const buat = (dur, id) => {
   const lagu = Array(20).fill(0), klip = SFX.filter(([t]) => t < dur - 0.02).map(([t, f, d, v, ket, pudar], i) => {

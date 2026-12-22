@@ -84,6 +84,13 @@ for i in range(N):
     T[i][1] = max(T[i][1], T[i][0] + 0.06)
     if i + 1 < N: T[i][1] = min(T[i][1], T[i + 1][0])
 
+# koreksi dari gelombang voice.wav: whisper menaruh awal kata ini di dalam jeda sebelumnya
+KOREKSI = {("Langsung", 17.9): (18.42, 18.82), ("Menit", 19.28): (19.98, 20.2), ("tujuh,", 20.02): (20.23, 20.6),
+           ("minggu", 132.46): (133.22, 133.66), ("depan", 133.28): (133.66, 133.94)}
+for i, (k, _) in enumerate(kata):
+    for (nama, t), baru in KOREKSI.items():
+        if k == nama and abs(T[i][0] - t) < 0.05: T[i] = list(baru)
+
 words = [{"kata": k, "mulai": round(T[i][0], 3), "selesai": round(T[i][1], 3), "adegan": p + 1} for i, (k, p) in enumerate(kata)]
 # baris caption: 2-4 kata, putus di tanda baca / jeda, tidak pernah menyeberang adegan
 baris, b = [], []
