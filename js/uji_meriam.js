@@ -40,7 +40,7 @@ const siap = (async () => {
       fx = { focus: 9.2, range: 3, lembut: 10, bloom: 0.5 };
     } else {
       stadion.fokus([0, 0, -LAP.z + 1], { rad: 6, arah: 0.3 });
-      D.pasangMeriam(M[5], { pos: [0.45, 0, -LAP.z + 1.05], ry: Math.PI / 2, laras: 0.05 });
+      D.pasangMeriam(M[5], { pos: [0.25, 0, -LAP.z + 1.3], ry: Math.PI / 2, laras: 0.05 });
       stage.aim([1.8, 2.0, -LAP.z + 14], [0, 1.2, -LAP.z], { fov: 43 });
       fx = { focus: 13, range: 3, lembut: 12, bloom: 0.45 };
     }

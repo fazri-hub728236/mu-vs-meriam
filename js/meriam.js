@@ -215,13 +215,14 @@ export function createMeriam(parent, { besar = 1, warna = "besi", benih = 1 } = 
   laras.add(ujung, moncong);
 
   /** pos/ry = tempat; laras = sudut naik (rad); roda = jarak gelinding (m); mundur = hentakan mundur (m); ungkit = roda terangkat, ekor menancap */
-  function apply({ pos = [0, 0, 0], ry = 0, laras: ang = 0.08, roda: jalan = 0, mundur = 0, ungkit = 0, sumbu = true } = {}) {
+  function apply({ pos = [0, 0, 0], ry = 0, laras: ang = 0.08, roda: jalan = 0, mundur = 0, ungkit = 0, sumbu = true, skala = besar } = {}) {
+    root.scale.setScalar(skala);
     root.position.set(pos[0] - Math.sin(ry) * mundur, pos[1], pos[2] - Math.cos(ry) * mundur);
     root.rotation.y = ry;
     badan.rotation.x = -ungkit; // berputar di ujung ekor
     badan.position.set(0, -EKOR * Math.sin(ungkit), EKOR * (1 - Math.cos(ungkit)));
     laras.rotation.x = -ang;
-    roda.forEach(({ p, s, awal }) => (p.rotation.z = awal - (s * (jalan - mundur)) / (RODA * besar)));
+    roda.forEach(({ p, s, awal }) => (p.rotation.z = awal - (s * (jalan - mundur)) / (RODA * skala)));
     sekrup.scale.y = Math.max(0.05, POROS - 0.52 * Math.sin(ang) - 0.29 * Math.cos(ang) - 0.35);
     tali.visible = sumbu;
   }

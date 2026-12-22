@@ -4,6 +4,7 @@ import { buatBola, createStadion, kursi, TAMU } from "./stadion.js";
 import { createMeriam } from "./meriam.js";
 import { createHP, createPemain } from "./pemain.js";
 import { createMasFans } from "./masfans.js";
+import { createBayang } from "./bayang.js";
 import { createAsap, createKilat, createKonfeti, createPercik } from "./efek.js";
 
 export const PEMAIN = {
@@ -17,10 +18,9 @@ export const PEMAIN = {
 
 export function createDunia(stage) {
   const { scene } = stage, stadion = createStadion(stage);
-  const meriam = Array.from({ length: 11 }, (_, i) => createMeriam(scene, { benih: i + 1, besar: i === 5 ? 1.5 : 1, warna: i % 2 ? "perunggu" : "besi" }));
+  const meriam = Array.from({ length: 11 }, (_, i) => createMeriam(scene, { benih: i + 1, besar: i === 5 ? 1.85 : 1, warna: i % 2 ? "perunggu" : "besi" }));
   const pajangan = stadion.alas.map((a, i) => {
-    const m = createMeriam(a, { benih: 20 + i, warna: i ? "perunggu" : "besi" });
-    m.root.scale.setScalar(1.35);
+    const m = createMeriam(a, { benih: 20 + i, besar: 1.35, warna: i ? "perunggu" : "besi" });
     return m;
   });
   const pemain = Object.fromEntries(Object.entries(PEMAIN).map(([k, o]) => [k, createPemain(scene, o)]));
@@ -30,11 +30,12 @@ export function createDunia(stage) {
   fans.position.set(...tempat.pos);
   fans.rotation.y = tempat.ry;
   scene.add(fans);
-  for (const j of [0, 0.9, 1.8, 2.7]) stadion.kosongkan(tempat.pos[0] + Math.sin(tempat.ry) * j, tempat.pos[2] + Math.cos(tempat.ry) * j, 0.62 + 0.05 * j);
+  for (const j of [0, 0.9, 1.8]) stadion.kosongkan(tempat.pos[0] + Math.sin(tempat.ry) * j, tempat.pos[2] + Math.cos(tempat.ry) * j, j ? 0.5 : 0.42);
   const bola = buatBola(scene);
-  const asap = createAsap(scene), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene);
+  const asap = createAsap(scene), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene);
+  stage.sebelum.push((cam) => (bayang.selesai(), stadion.penonton.susun(cam)));
   return {
-    stage, stadion, meriam, pajangan, pemain, hp, fans, masFans, tempat, bola, asap, kilat, percik, konfeti,
+    stage, stadion, meriam, pajangan, pemain, hp, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang,
     /** sembunyikan semua tokoh dan kosongkan efek; adegan menampilkan yang dipakai saja */
     bersih() {
       for (const m of [...meriam, ...pajangan]) m.root.visible = false;
@@ -46,8 +47,17 @@ export function createDunia(stage) {
       konfeti(-1, []);
       asap.mulai();
       percik.mulai();
+      bayang.mulai();
     },
-    pasangMeriam: (m, p) => ((m.root.visible = true), m.apply(p)),
-    pasangPemain: (p, q, letak) => ((p.luar.visible = true), p.apply(q, letak)),
+    pasangMeriam: (m, p = {}) => {
+      m.root.visible = true;
+      m.apply(p);
+      if (!pajangan.includes(m)) bayang.meriam(p.pos ?? [0, 0, 0], p.ry ?? 0, p.skala ?? m.besar);
+    },
+    pasangPemain: (p, q, letak = {}) => {
+      p.luar.visible = true;
+      p.apply(q, letak);
+      bayang.orang(letak.pos ?? [0, 0, 0], q.cog?.[2] ?? 0);
+    },
   };
 }

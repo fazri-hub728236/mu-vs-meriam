@@ -11,6 +11,8 @@ const I0 = KATA.findIndex(([, a]) => Math.abs(a - ADEGAN[1][0]) < 0.01), w = (i)
 export const T2 = { mulai: ADEGAN[1][0], lari: w(2) - 0.08, regang: w(5) - 0.08, foto: w(6) - 0.1, jepret: w(6) + 0.42, meriam: w(7) - 0.08, dor: w(9) + 0.04, terbang: w(9) + 0.42, kena: w(9) + 0.86, skor: w(12) - 0.12, bengong: w(13) - 0.1, akhir: ADEGAN[1][1] };
 export const SKOR = (t) => (t < T2.skor + 0.25 ? { menit: t < T2.dor ? "1'" : "7'", a: 0, b: 0 } : { menit: "7'", a: 1, b: 0, nyala: 0.5 + 0.5 * Math.cos((t - T2.skor - 0.25) * 14) * Math.exp(-(t - T2.skor) * 0.5) });
 
+const reaksi = [{ jenis: "dentum", mulai: T2.dor, lama: 1.2, asal: [0, -14] }, { jenis: "gol", mulai: T2.kena, lama: 4.5, asal: [0, -LAP.z] }];
+
 export function buat(D) {
   const { stage, stadion, meriam, pemain, bola } = D, M = meriam[4], MZ = -12, GZ = -LAP.z;
   const isiMeriam = (t, u) => {
@@ -37,16 +39,16 @@ export function buat(D) {
       bola.position.set(0, 0.17, 0);
       bola.rotation.set(0.4, 0.5, 0);
       ["bek", "bruno", "sayap", "botak", "kuncir"].forEach((n, i) => D.pasangPemain(pemain[n], GERAK.pemanasan(t, i * 1.25), { pos: [(i - 2) * 0.82, 0, -3.2 - (i % 2) * 1.1], ry: 0 }));
-      stage.aim([0.5 - 0.35 * u, 0.42 + 0.12 * u, 2.9 - 0.3 * u], [0, 0.86, -3], { fov: 38 });
-      return { focus: lerp(2.9, 5.8, seg(u, 0.35, 0.8, smooth)), range: 0.9, lembut: 5, bloom: 0.45 };
+      stage.aim([0.4 - 0.3 * u, 0.24 + 0.08 * u, 1.75 - 0.2 * u], [0, 0.6, -3], { fov: 40, turun: 0.2 });
+      return { focus: lerp(1.75, 4.7, seg(u, 0.35, 0.8, smooth)), range: 0.9, lembut: 5, bloom: 0.45 };
     }
     if (t < T2.foto) { // lari di tempat, lalu peregangan
       const rg = t >= T2.regang, u = t - (rg ? T2.regang : T2.lari), P = [["bruno", 0, 0.9, 0.05], ["bek", -0.95, -0.1, 0.15], ["sayap", 0.98, -0.05, -0.12], ["botak", -1.75, -1.5, 0.1], ["kuncir", 1.7, -1.45, -0.1]];
       stadion.set(t, { heboh: 0.4 });
       stadion.fokus([0, 0, 0], { rad: 4.5, arah: 0 });
       P.forEach(([n, x, z, ry], i) => D.pasangPemain(pemain[n], rg ? GERAK.regang(t, i % 2 ? 0 : Math.PI * 0.9) : GERAK.pemanasan(t, i * 1.1), { pos: [x, 0, z], ry }));
-      rg ? stage.aim([-0.9 + 0.3 * u, 1.15, 7.3], [0, 0.85, 0], { fov: 36 }) : stage.aim([1.1 - 0.5 * u, 0.75, 7.5 - 0.3 * u], [0, 0.85, 0], { fov: 36 });
-      return { focus: 6.7, range: 3, lembut: 11, bloom: 0.42 };
+      rg ? stage.aim([-0.9 + 0.3 * u, 0.8, 6.1], [0, 0.82, 0], { fov: 36, turun: 0.24 }) : stage.aim([1.1 - 0.5 * u, 0.5, 6.1 - 0.3 * u], [0, 0.82, 0], { fov: 36, turun: 0.26 });
+      return { focus: 5.3, range: 2.6, lembut: 11, bloom: 0.42 };
     }
     if (t < T2.meriam) { // selfie ramai-ramai
       const u = t - T2.foto, f = t - T2.jepret;
@@ -56,20 +58,20 @@ export function buat(D) {
       D.pasangPemain(pemain.kuncir, GERAK.selfie(t), { pos: [0.12, 0, 0.75], ry: -0.05 });
       D.hp.hadap(0.25, -0.12, f > 0 && f < 0.2 ? 1 - f / 0.2 : 0);
       [["bruno", 0.78, 0.25, -0.25], ["sayap", -0.72, 0.05, 0.3], ["bek", 0.3, -0.75, 0]].forEach(([n, x, z, ry], i) => D.pasangPemain(pemain[n], { ...GERAK.pede(t, i), gembira: 1, bangga: 0, kepala: [-4, i % 2 ? -10 : 9, 0] }, { pos: [x, 0, z], ry }));
-      stage.aim([-0.35 + 0.15 * u, 1.2, 4.9 - 0.15 * u], [-0.05, 1.0, 0.2], { fov: 36 });
-      return { focus: 4.1, range: 1.5, lembut: 7, bloom: 0.42 + (f > 0 && f < 0.25 ? 2.6 * (1 - f / 0.25) : 0) };
+      stage.aim([-0.35 + 0.15 * u, 1.05, 4.5 - 0.15 * u], [-0.05, 0.95, 0.2], { fov: 36, turun: 0.2 });
+      return { focus: 3.8, range: 1.5, lembut: 7, bloom: 0.42 + (f > 0 && f < 0.25 ? 2.6 * (1 - f / 0.25) : 0) };
     }
     if (t < T2.terbang) { // meriam diam, sumbu habis, lalu DOR
       const u = t - T2.dor, g = getar(t, T2.dor, 0.09, 6), a = seg(t, T2.meriam, T2.dor - 0.2, smooth);
-      stadion.set(t, { heboh: 0.25 });
+      stadion.set(t, { heboh: 0.25, reaksi });
       stadion.fokus([0, 0, MZ - 1], { rad: 5, arah: Math.PI });
       isiMeriam(t, u);
-      stage.aim([lerp(-3.6, -5.2, a) + g[0], lerp(1.0, 1.3, a) + g[1], MZ - lerp(3.6, 4.2, a)], [0, 0.82, MZ - lerp(0.35, 0.7, a)], { fov: lerp(38, 44, a) });
+      stage.aim([lerp(-3.3, -4.7, a) + g[0], lerp(0.7, 0.95, a) + g[1], MZ - lerp(3.6, 4.2, a)], [0, 0.82, MZ - lerp(0.35, 0.7, a)], { fov: lerp(36, 42, a), turun: 0.2 });
       return { focus: 5.9, range: 2.8, lembut: 9, bloom: 0.5 };
     }
     if (t < T2.skor) { // bola menyeret kiper ke jaring
       const u = t - T2.kena, b = jalurBola(t), k = pemain.kiper, g = getar(t, T2.kena + 0.12, 0.07, 6);
-      stadion.set(t, { heboh: u > 0.1 ? 0.95 : 0.3 });
+      stadion.set(t, { heboh: 0.35, reaksi });
       stadion.fokus([0, 0, GZ + 1], { rad: 5, arah: 0 });
       let zb = b[2], yb = b[1];
       if (u > 0) {
@@ -84,24 +86,24 @@ export function buat(D) {
       bola.rotation.set(-t * 22, 0, 0);
       if (u < 0) for (let i = 1; i < 12; i++) { const c = jalurBola(t - i * 0.014); D.asap.puff(c, 0.1 + 0.012 * i, "#dfe6f4", i, 0.5 * (1 - i / 12)); }
       const a = seg(t, T2.terbang, T2.kena, out3);
-      stage.aim([1.5 + g[0], 1.25 + g[1], GZ + lerp(8.5, 6.4, a) - 0.35 * Math.max(0, u)], [0, 1.05, GZ], { fov: 40 });
+      stage.aim([1.5 + g[0], 0.75 + g[1], GZ + lerp(8.5, 5.9, a) - 0.35 * Math.max(0, u)], [0, 1.0, GZ], { fov: 40, turun: 0.2 });
       return { focus: 6.4, range: 2.6, lembut: 12, bloom: 0.45, whip: 0.8 * (1 - seg(t, T2.terbang, T2.terbang + 0.12)) };
     }
     if (t < T2.bengong) { // papan skor
       const u = t - T2.skor, z = seg(u, 0, 1.5, smooth);
-      stadion.set(t, { heboh: 0.95 });
+      stadion.set(t, { heboh: 0.6, reaksi });
       stadion.fokus([0, 0, -20], { rad: 8 });
       stage.aim([lerp(-3, 0, z), 4.2, lerp(3, -2.5, z)], [0, 13.9, -45], { fov: 42, roll: lerp(-0.05, 0, z) });
       return { focus: 45, range: 30, bloom: 0.6 };
     }
     { // pemain MU membeku di tengah pemanasan
       const u = t - T2.bengong, beku = T2.bengong, P = [["bruno", 0, 1.0, 0.08, "kaget"], ["bek", -0.95, 0.0, 0.2, "bengong"], ["sayap", 0.98, 0.05, -0.2, "kaget"], ["botak", -1.6, -1.35, 0.15, "bengong"], ["kuncir", 1.55, -1.3, -0.15, "bengong"]];
-      stadion.set(t, { heboh: 0.8 });
+      stadion.set(t, { heboh: 0.45, reaksi });
       stadion.fokus([0, 0, 0], { rad: 4.5, arah: 0 });
       P.forEach(([n, x, z, ry, g], i) => D.pasangPemain(pemain[n], u < 0.3 + i * 0.07 ? GERAK.pemanasan(beku + Math.min(u, 0.2), i) : GERAK[g](t, i), { pos: [x, 0, z], ry }));
       const k = smooth(clamp(u / 3.6));
-      stage.aim([lerp(0.9, -0.1, k), lerp(1.0, 1.15, k), lerp(7.6, 5.4, k)], [0, lerp(0.86, 1.0, k), 0.1], { fov: 36 });
-      return { focus: lerp(6.7, 4.5, k), range: 2.8, lembut: 11, bloom: 0.42 };
+      stage.aim([lerp(0.9, -0.1, k), lerp(0.7, 0.95, k), lerp(6.4, 4.8, k)], [0, lerp(0.82, 0.95, k), 0.1], { fov: 36, turun: 0.24 });
+      return { focus: lerp(5.5, 3.9, k), range: 2.8, lembut: 11, bloom: 0.42 };
     }
   };
 }

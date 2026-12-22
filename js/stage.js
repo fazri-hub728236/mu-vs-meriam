@@ -15,7 +15,7 @@ function stadiumEnvironment() {
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  s.add(new THREE.Mesh(new THREE.BoxGeometry(16, 10, 16), new THREE.MeshBasicMaterial({ color: "#0c1530", side: THREE.BackSide })));
+  s.add(new THREE.Mesh(new THREE.BoxGeometry(16, 10, 16), new THREE.MeshBasicMaterial({ color: "#070c1c", side: THREE.BackSide })));
   put(16, 16, [0, -4.2, 0.01], "#1d4a22", 0.5);
   for (const x of [-1, 1]) for (const z of [-1, 1]) put(2.6, 1.5, [x * 5.2, 3.6, z * 5.2], "#eaf2ff", 14);
   put(9, 0.35, [0, 2.6, -7], "#ffd9b0", 3);
@@ -121,9 +121,11 @@ export function createStage(canvas) {
       }`,
   });
 
+  const sebelum = []; // dipanggil dengan kamera yang sudah siap (misalnya memilih detail penonton)
   function draw(fx = {}) {
     renderer.info.reset();
     camera.updateMatrixWorld();
+    for (const f of sebelum) f(camera);
     scene.updateMatrixWorld();
     renderer.setRenderTarget(main);
     renderer.render(scene, camera);
@@ -157,19 +159,19 @@ export function createStage(canvas) {
     pass(comp, null);
   }
 
-  /** Aim the camera: position, look-at point, roll (rad) and vertical fov (deg). */
-  function aim(p, at, { roll = 0, fov = 34 } = {}) {
+  /** Aim the camera: position, look-at point, roll (rad), vertical fov (deg), turun = picture shift downwards. */
+  function aim(p, at, { roll = 0, fov = 34, turun = 0 } = {}) {
     camera.position.set(...p);
     camera.up.set(0, 1, 0);
     camera.lookAt(...at);
     camera.rotateZ(roll);
-    if (camera.fov !== fov) {
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    }
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.projectionMatrix.elements[9] += turun; // geser gambar ke bawah (1 = setengah layar) tanpa mengubah sudut kamera
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld();
   }
 
-  return { renderer, scene, camera, draw, aim };
+  return { renderer, scene, camera, draw, aim, sebelum };
 }
 

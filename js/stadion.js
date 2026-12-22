@@ -2,6 +2,7 @@
 // Tanpa logo klub, nama stadion, atau nama sponsor. Satu satuan = kira-kira satu meter kartun; gawang di z = -32 dan z = +32.
 import * as THREE from "three";
 import { canvasTexture, clamp, lerp, mesh, rng, std } from "./util.js";
+import { buatPenonton } from "./penonton.js";
 
 export const LAP = { x: 22, z: 32 }; // setengah ukuran lapangan
 export const GAWANG = { l: 5.6, t: 2.35, d: 1.9 };
@@ -23,8 +24,8 @@ const GARIS = /* glsl */ `
     return d;
   }
   vec3 warnaRumput(vec2 p, float n){
-    float s = smoothstep(-0.04, 0.04, sin(p.y * 0.7854));
-    vec3 c = mix(vec3(0.012, 0.086, 0.014), vec3(0.036, 0.178, 0.024), s);
+    float s = smoothstep(-0.55, 0.55, sin(p.y * 1.0799)); // garis potongan mesin: lembut, supaya tidak terbaca sebagai bayangan
+    vec3 c = mix(vec3(0.0155, 0.096, 0.0155), vec3(0.033, 0.166, 0.024), s);
     c *= 0.6 + 0.5 * n;
     if (abs(p.x) > 23.6 || abs(p.y) > 34.2) c *= vec3(0.55, 0.6, 0.62);
     return c;
@@ -61,7 +62,7 @@ function buatRumput(grup) {
   mesh(new THREE.PlaneGeometry(54, 76), mat, grup, { rot: [-Math.PI / 2, 0, 0], cast: false });
 
   // helai rumput 3D di sekitar titik fokus: posisi dibungkus (modulo) supaya petak ikut kamera tanpa helai yang bergeser
-  const N = 52000, L = 15;
+  const N = 46000, L = 9;
   const blade = new THREE.BufferGeometry();
   blade.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, -0.3, 0.55, 0, 0.3, 0.55, 0, 0, 1, 0], 3));
   blade.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]);
@@ -79,13 +80,13 @@ function buatRumput(grup) {
       void main(){
         vec2 p = pusat + mod(a.xy - pusat, ${L}.0) - ${L}.0 * 0.5;
         float tepi = 1.0 - smoothstep(0.72, 1.0, length(p - pusat) / (${L}.0 * 0.5));
-        float h = (0.045 + 0.05 * a.w) * tepi; float w = 0.013;
-        float lengkung = (0.022 + 0.02 * sin(a.z * 3.0)) * position.y * position.y + 0.006 * position.y * sin(waktu * 2.2 + p.x * 1.3 + p.y);
+        float h = (0.014 + 0.016 * a.w) * tepi; float w = 0.009;
+        float lengkung = (0.010 + 0.008 * sin(a.z * 3.0)) * position.y * position.y + 0.0015 * position.y * sin(waktu * 2.2 + p.x * 1.3 + p.y);
         vec2 d = vec2(cos(a.z), sin(a.z));
         vec3 q = vec3(p.x + d.x * position.x * w - d.y * lengkung, position.y * h - 0.004, p.y + d.y * position.x * w + d.x * lengkung);
         float nz = texture2D(tN, p * 0.13).r * 0.5 + a.w * 0.5;
         float gr = 1.0 - smoothstep(0.05, 0.085, garisLap(p));
-        vec3 c = mix(warnaRumput(p, nz) * 3.6, vec3(0.8, 0.84, 0.8), gr);
+        vec3 c = mix(warnaRumput(p, nz) * 3.1, vec3(0.8, 0.84, 0.8), gr);
         vC = c * (0.42 + 0.95 * position.y) + vec3(0.05, 0.075, 0.05) * position.y * position.y * a.w;
         gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.0);
       }`,
@@ -200,14 +201,14 @@ function buatTribun(grup) {
     }
     return p;
   };
-  const beton = new THREE.MeshStandardMaterial({ color: "#5d6272", roughness: 0.95, side: THREE.DoubleSide });
+  const beton = new THREE.MeshStandardMaterial({ color: "#3d4252", roughness: 0.95, side: THREE.DoubleSide });
   const putih = std("#d9dce4", 0.55, { side: THREE.DoubleSide });
   for (const [T, a] of [[A, [[0.6, 0], [0.6, 1.95], [0.8, 1.95]]], [M, []], [U, []]]) mesh(sapu(undak(T, a)), beton, grup, { cast: false });
   // bibir tingkat atas dan tengah: pita putih melengkung
   mesh(sapu([[M.off + 0.1, 8.5], [M.off - 0.25, 8.75], [M.off - 0.25, 9.55], [M.off, 9.6]]), putih, grup, { cast: false });
   mesh(sapu([[U.off + 0.4, 12.9, 0.35], [U.off - 0.3, 13.2, 0.35], [U.off - 0.3, 14.15, 0.35], [U.off, 14.2, 0.35]]), putih, grup, { cast: false });
   // dua deret boks VIP berkaca, menyala hangat
-  const vip = (p, benih) => mesh(sapu(p), new THREE.MeshBasicMaterial({ map: kaca(1, benih), color: new THREE.Color(1.25, 1.2, 1.15), side: THREE.DoubleSide }), grup, { cast: false, receive: false });
+  const vip = (p, benih) => mesh(sapu(p), new THREE.MeshBasicMaterial({ map: kaca(1, benih), color: new THREE.Color(0.8, 0.74, 0.68), side: THREE.DoubleSide }), grup, { cast: false, receive: false });
   vip([[A.off + A.n * A.d + 0.02, 6.5, 0.2], [A.off + A.n * A.d + 0.02, 8.7]], 4);
   vip([[M.off + M.n * M.d, 11.1, 0.35], [M.off + M.n * M.d, 13.1, 0.35]], 9);
 
@@ -236,40 +237,21 @@ function buatTribun(grup) {
       while (th < Math.PI * 2 - 0.004) {
         const q = kursi(tk, b, th), [x1, z1] = cincin(th + 0.01, T.off + (b + 0.5) * T.d), v = Math.hypot(x1 - q.pos[0], z1 - q.pos[2]) / 0.01;
         const gang = Math.abs(((th / (Math.PI * 2)) * GANG) % 1 - 0.5) > 0.5 - (0.55 * GANG) / (v * Math.PI * 2);
-        if (!gang) S[Math.floor((th / (Math.PI * 2)) * SEKTOR)].push({ ...q, th, b, tk, a: r(), c: r(), s: 0.9 + r() * 0.2, isi: r() < 0.91, tamu: tk === 0 && b < TAMU.baris && th > TAMU.a && th < TAMU.b });
+        if (!gang) S[Math.floor((th / (Math.PI * 2)) * SEKTOR)].push({ ...q, th, b, tk, a: r(), c: r(), s: 0.9 + r() * 0.2, isi: r() < 0.9, tamu: tk === 0 && b < TAMU.baris && th > TAMU.a && th < TAMU.b });
         th += (k * (1 + 0.12 * r())) / v;
       }
     }
   });
-  const u = { waktu: { value: 0 }, heboh: { value: 0.25 }, tamuHeboh: { value: 0.25 } };
-  const orang = () => {
-    const m = new THREE.MeshLambertMaterial({ color: "#ffffff" });
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 fase; uniform float waktu, heboh, tamuHeboh;")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-          float hb = mix(heboh, tamuHeboh, fase.y);
-          float ay = sin(waktu * (5.0 + 3.0 * fract(fase.x * 7.0)) + fase.x * 40.0);
-          float ikut = smoothstep(1.0 - hb, 1.25 - hb, fract(fase.x * 13.0) + 0.12);
-          transformed.y += max(0.0, ay) * 0.3 * ikut; transformed.x += 0.05 * sin(waktu * 1.4 + fase.x * 30.0) * position.y;`);
-    };
-    return m;
-  };
-  const C = (a) => a.map((c) => new THREE.Color(c));
-  const RUMAH = C(["#c4101c", "#d0141f", "#c4101c", "#ece8e2", "#b00e19", "#f1eeea", "#c4101c", "#8f0f18"]), TAMUC = C(["#1a1c26", "#22242f", "#e2b32c", "#14151d", "#2b2e3c"]), KULIT = C(["#e2a887", "#c98a66", "#a26a47", "#74452c", "#d99b7a"]);
-  const badan = new THREE.CapsuleGeometry(0.21, 0.42, 3, 9).translate(0, 0.42, 0), kepala = new THREE.SphereGeometry(0.17, 10, 7).translate(0, 0.98, 0);
   const bangku = new THREE.BoxGeometry(0.5, 0.42, 0.06).translate(0, 0.32, -0.27);
   const o = new THREE.Object3D(), w = new THREE.Color();
-  const pm = orang(), km = std("#ffffff", 0.5);
-  const semua = [];
+  const km = std("#ffffff", 0.6);
   for (const D of S) {
-    const I = D.filter((d) => d.isi), f = new Float32Array(I.flatMap((d) => [d.a, d.tamu ? 1 : 0]));
-    const buat = (geo, mat, L, warna, sk) => {
+    const buat = (geo, mat, L, warna) => {
       const im = new THREE.InstancedMesh(geo, mat, L.length);
       L.forEach((d, i) => {
         o.position.set(...d.pos);
         o.rotation.set(0, d.ry, 0);
-        o.scale.setScalar(sk ? d.s : 1);
+        o.scale.setScalar(1);
         o.updateMatrix();
         im.setMatrixAt(i, o.matrix);
         im.setColorAt(i, warna(d));
@@ -277,23 +259,12 @@ function buatTribun(grup) {
       im.computeBoundingSphere();
       im.boundingSphere.radius += 1;
       grup.add(im);
-      semua.push({ im, L, sk });
     };
-    const bg = badan.clone(), kg = kepala.clone();
-    for (const g of [bg, kg]) g.setAttribute("fase", new THREE.InstancedBufferAttribute(f, 2));
-    buat(bg, pm, I, (d) => (d.tamu ? TAMUC : RUMAH)[Math.floor(d.c * 997) % (d.tamu ? 5 : 8)], true);
-    buat(kg, pm, I, (d) => KULIT[Math.floor(d.c * 613) % 5], true);
     // kursi merah; aksen putih berupa pita miring dan baris tepi
-    buat(bangku, km, D, (d) => w.set(d.b === 0 || (d.tk === 2 && d.b === TINGKAT[2].n - 1) || ((d.th * 7 + d.b * 0.11) % 1.1) < 0.12 ? "#f2f0ec" : "#b90d1a"), false);
+    buat(bangku, km, D, (d) => w.set(d.b === 0 || (d.tk === 2 && d.b === TINGKAT[2].n - 1) || ((d.th * 7 + d.b * 0.11) % 1.1) < 0.12 ? "#a9a7a4" : "#7d0a13"));
   }
-  /** kosongkan kursi di sekitar titik (x, z) untuk tokoh utama di tribun */
-  const kosongkan = (x, z, rad) => {
-    o.scale.setScalar(0);
-    o.position.set(x, 0, z);
-    o.updateMatrix();
-    for (const { im, L, sk } of semua) if (sk) L.forEach((d, i) => d.tk === 0 && Math.hypot(d.pos[0] - x, d.pos[2] - z) < rad && (im.setMatrixAt(i, o.matrix), (im.instanceMatrix.needsUpdate = true)));
-  };
-  return { u, led, kosongkan, jumlah: S.flat().filter((d) => d.isi).length };
+  const orang = buatPenonton(grup, S.flat().filter((d) => d.isi));
+  return { led, orang };
 }
 
 // ------------------------------------------------------------------ atap: cincin putih melengkung, rangka baja, panel tembus cahaya, lampu di bibir dalam
@@ -580,6 +551,12 @@ function buatGawang(grup, z, arah) {
   }, { repeat: [1, 1] });
   kisi.anisotropy = 8;
   const jm = new THREE.MeshStandardMaterial({ color: "#eef2fa", map: kisi, transparent: true, side: THREE.DoubleSide, roughness: 0.8, depthWrite: false, emissive: "#8fa0c8", emissiveIntensity: 0.12 });
+  const sobek = { value: new THREE.Vector3(0, 1, 0) };
+  jm.onBeforeCompile = (s) => {
+    s.uniforms.sobek = sobek;
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvG = position;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vG; uniform vec3 sobek;").replace("#include <map_fragment>", "if (vG.z < -0.3) { vec2 q = vG.xy - sobek.xy; float a = atan(q.y, q.x); if (length(q) < sobek.z * (1.0 + 0.3 * sin(a * 7.0) + 0.16 * sin(a * 13.0 + 1.0))) discard; }\n#include <map_fragment>");
+  };
   const panel = (f, nu, nv, lu, lv) => {
     const geo = new THREE.PlaneGeometry(1, 1, nu, nv), p = geo.attributes.position, uv = geo.attributes.uv, dasar = [];
     for (let i = 0; i < p.count; i++) {
@@ -597,7 +574,8 @@ function buatGawang(grup, z, arah) {
   const blk = panel((u, v) => { const [y, zz] = pr(v); return [(u - 0.5) * l, y, zz]; }, 40, 26, l, 3.4);
   for (const s of [-1, 1]) panel((u, v) => { const [y, zz] = pr(v * 0.7); return [s * h, y, zz * u]; }, 6, 8, d, t);
   /** jaring menggembung: titik (ruang gawang), u = detik sejak bola masuk (<0 = diam) */
-  const jaring = (u, [bx, by] = [0, 1], kuat = 1.1) => {
+  const jaring = (u, [bx, by] = [0, 1], kuat = 1.1, lubang = 0) => {
+    sobek.value.set(bx, by, lubang);
     const p = blk.geo.attributes.position;
     const e = u < 0 ? 0 : kuat * Math.min(1, u / 0.09) * (0.28 + 0.72 * Math.exp(-u * 3.2) * (0.6 + 0.4 * Math.cos(u * 13)));
     blk.dasar.forEach(([x, y, zz], i) => {
@@ -630,7 +608,7 @@ export function buatBola(parent, r = 0.17) {
 
 export function createStadion(stage) {
   const { scene } = stage;
-  scene.fog = new THREE.FogExp2("#1a2a55", 0.0062);
+  scene.fog = new THREE.FogExp2("#0a1024", 0.0062);
   const grup = new THREE.Group(), dalam = new THREE.Group(), luar = new THREE.Group();
   grup.add(dalam, luar);
   scene.add(grup);
@@ -638,8 +616,8 @@ export function createStadion(stage) {
   const langit = canvasTexture(1024, 512, (g, w, h) => {
     const q = g.createLinearGradient(0, 0, 0, h * 0.55);
     q.addColorStop(0, "#050a1e");
-    q.addColorStop(0.6, "#10204c");
-    q.addColorStop(1, "#33477c");
+    q.addColorStop(0.6, "#080f28");
+    q.addColorStop(1, "#141f42");
     g.fillStyle = q;
     g.fillRect(0, 0, w, h);
     const r = rng(12);
@@ -657,7 +635,7 @@ export function createStadion(stage) {
 
   const kabut = [], r = rng(88);
   for (let i = 0; i < 16; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: "#b9cdf5", transparent: true, opacity: 0.045, depthWrite: false, fog: false }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: "#b9cdf5", transparent: true, opacity: 0.022, depthWrite: false, fog: false }));
     s.scale.set(26 + r() * 16, 7 + r() * 4, 1);
     s.userData.p = [(r() - 0.5) * 50, 1.6 + r() * 2.2, (r() - 0.5) * 66, r() * 6];
     dalam.add(s);
@@ -665,13 +643,14 @@ export function createStadion(stage) {
   }
 
   // cahaya: sorot utama berbayang yang mengikuti fokus, sorot tepi dari belakang, isian langit
-  const kunci = new THREE.DirectionalLight("#fff6ea", 3.1);
+  const kunci = new THREE.DirectionalLight("#fdf8f0", 3.3);
   kunci.castShadow = true;
   kunci.shadow.mapSize.set(2048, 2048);
   kunci.shadow.bias = -0.0004;
   kunci.shadow.normalBias = 0.02;
-  kunci.shadow.radius = 3;
-  const tepi = new THREE.DirectionalLight("#a9c4ff", 2.6), isi = new THREE.HemisphereLight("#a3bcff", "#3a5a38", 0.95);
+  kunci.shadow.radius = 5;
+  kunci.shadow.intensity = 0.62; // sisanya diisi bayangan lembut ke tiga arah (js/dunia.js)
+  const tepi = new THREE.DirectionalLight("#c4d6ff", 2.7), isi = new THREE.HemisphereLight("#8397cf", "#233a26", 0.7);
   scene.add(kunci, kunci.target, tepi, tepi.target, isi);
 
   /** fokus aksi: pusat bayangan dan helai rumput; arah = sudut kamera utama supaya cahaya selalu dari depan-samping */
@@ -690,13 +669,12 @@ export function createStadion(stage) {
   fokus([0, 0, 0]);
 
   /** t: detik; heboh 0..1 = berapa banyak penonton yang melompat; tempat: "dalam" | "luar" | "semua" (yang tak terlihat tidak digambar) */
-  const set = (t, { heboh = 0.25, tamu = heboh, rumput: helai = true, tempat = "dalam", kabut: kb = 0.0062 } = {}) => {
+  const set = (t, { heboh = 0.25, tamu = heboh, rumput: helai = true, tempat = "dalam", kabut: kb = 0.0062, reaksi, lirik } = {}) => {
     dalam.visible = tempat !== "luar";
     luar.visible = tempat !== "dalam";
     scene.fog.density = kb;
-    rumput.u.waktu.value = tribun.u.waktu.value = t;
-    tribun.u.heboh.value = clamp(heboh);
-    tribun.u.tamuHeboh.value = clamp(tamu);
+    rumput.u.waktu.value = t;
+    tribun.orang.set(t, { hidup: heboh, tamu, reaksi, lirik, kabut: kb });
     rumput.helai.visible = helai;
     tribun.led.offset.x = (t * 0.012) % 1;
     for (const s of kabut) {
@@ -704,5 +682,5 @@ export function createStadion(stage) {
       s.position.set(x + Math.sin(t * 0.13 + f) * 5, y + 0.4 * Math.sin(t * 0.3 + f), z);
     }
   };
-  return { grup, set, fokus, skor, gawang, penonton: tribun.jumlah, alas: bagianLuar.alas, kosongkan: tribun.kosongkan, cahaya: { kunci, tepi, isi } };
+  return { grup, set, fokus, skor, gawang, penonton: tribun.orang, alas: bagianLuar.alas, kosongkan: tribun.orang.kosongkan, cahaya: { kunci, tepi, isi } };
 }
