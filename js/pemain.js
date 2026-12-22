@@ -59,14 +59,14 @@ const sepatuGeo = (() => {
   };
 })();
 
-export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "cepak", warnaRambut = "#ffffff", jenggot = 0, kapten = false, kiper = false, wasit = false, tinggi = 1.1, lebar = 0.97 } = {}) {
+export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "cepak", warnaRambut = "#ffffff", jenggot = 0, kapten = false, kiper = false, wasit = false, kaos = null, tinggi = 1.1, lebar = 0.97 } = {}) {
   const luar = new THREE.Group();
   luar.scale.set(lebar, tinggi, lebar);
   parent.add(luar);
   const nadaKulit = new THREE.Color("#d8987a").multiply(new THREE.Color(kulit));
   const u = { merah: { value: 0 }, gosong: { value: 0 } };
   const m = createMasFans(luar, {
-    shirt: wasit ? "#17191f" : kiper ? "#1fa35a" : "#d10f1e", kilap: wasit ? "#6a7080" : kiper ? "#6bf0a0" : "#ff5a4a", kerah: wasit ? "#ffd91a" : "#f3f1ec", pants: "#ffffff", rambut: warnaRambut,
+    shirt: kaos ? kaos[0] : wasit ? "#17191f" : kiper ? "#1fa35a" : "#d10f1e", kilap: kaos ? "#9db8ff" : wasit ? "#6a7080" : kiper ? "#6bf0a0" : "#ff5a4a", kerah: wasit ? "#ffd91a" : "#f3f1ec", pants: "#ffffff", rambut: warnaRambut,
     bentuk: BENTUK,
     buang: (n) => /^(sandal|tali|kaki|air)/.test(n) || (rambut !== "jambul" && n === "rambut") || (rambut === "gundul" && n === "dasar rambut"),
     material(M) {
@@ -85,8 +85,8 @@ export function createPemain(parent, { nomor = 5, kulit = "#ffffff", rambut = "c
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 0.22, 0.16), merahMuka * smoothstep(0.8, 0.9, vRs.z));
           float ng = sin(vRs.x * 31.0 + 2.0 * sin(vRs.z * 23.0)) * sin(vRs.z * 27.0 + 1.7 * sin(vRs.x * 19.0)), mt = 1.0 - smoothstep(0.075, 0.1, length(vec2(abs(vRs.x) - 0.105, (vRs.z - 1.12) * 1.05)));
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.1, 0.09, 0.09), vec3(0.34, 0.27, 0.24), smoothstep(0.1, 0.9, ng)), gosong * smoothstep(0.76, 0.84, vRs.z) * (1.0 - 0.6 * mt)); }`]);
-      warnai(M.jersey, "jersey-pemain", { tNo: { value: nomorTex(wasit ? "" : nomor) } }, ["uniform sampler2D tNo;", `
-        { vec2 a = vec2(0.5 - vRs.x / 0.2, (vRs.z - 0.535) / 0.2);
+      warnai(M.jersey, "jersey-pemain", { tNo: { value: nomorTex(wasit || kaos ? "" : nomor) }, belah: { value: kaos?.[1] ? 1 : 0 }, wB: { value: new THREE.Color(kaos?.[1] ?? "#ffffff") } }, ["uniform sampler2D tNo; uniform float belah; uniform vec3 wB;", `
+        { diffuseColor.rgb = mix(diffuseColor.rgb, wB, belah * smoothstep(-0.003, 0.003, vRs.x)); vec2 a = vec2(0.5 - vRs.x / 0.2, (vRs.z - 0.535) / 0.2);
           if (vRsN.y > 0.15 && a.x > 0.0 && a.x < 1.0 && a.y > 0.0 && a.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93), texture2D(tNo, a).a);
           vec2 b = vec2(0.5 + (vRs.x + 0.068) / 0.066, (vRs.z - 0.655) / 0.066);
           if (vRsN.y < -0.15 && b.x > 0.0 && b.x < 1.0 && b.y > 0.0 && b.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93), texture2D(tNo, b).a); }`]);

@@ -6,6 +6,8 @@ import { createHP, createPemain } from "./pemain.js";
 import { createMasFans } from "./masfans.js";
 import { createBalon, createKartu, createSyal, rambutAcak } from "./properti.js";
 import { createBayang } from "./bayang.js";
+import { createHutan, createKantor, createPeluit, createPohon, createTangga } from "./latar.js";
+import { createKembangApi } from "./langit.js";
 import { createAsap, createKilat, createKonfeti, createPercik } from "./efek.js";
 
 export const PEMAIN = {
@@ -16,6 +18,8 @@ export const PEMAIN = {
   kuncir: { nomor: 7, rambut: "kuncir", warnaRambut: "#ffcf8a", tinggi: 1.1 },
   wasit: { nomor: 0, wasit: true, rambut: "cepak", kulit: "#e8c0a4", tinggi: 1.14, lebar: 1.02 },
   kiper: { nomor: 1, kiper: true, rambut: "cepak", kulit: "#c9a08c", tinggi: 1.18 },
+  biru: { nomor: 0, kaos: ["#1746c8"], rambut: "cepak", kulit: "#f0c8ac", tinggi: 1.13 },
+  birumerah: { nomor: 0, kaos: ["#1746c8", "#c4101f"], rambut: "keriting", kulit: "#b08a70", warnaRambut: "#777777", tinggi: 1.1 },
 };
 
 export function createDunia(stage) {
@@ -36,10 +40,24 @@ export function createDunia(stage) {
   const bola = buatBola(scene);
   const bolas = Array.from({ length: 10 }, () => { const b = bola.clone(); scene.add(b); return b; });
   const syal = createSyal(scene), balon = createBalon(scene), kartu = createKartu(pemain.wasit), acakFans = rambutAcak(masFans, 5), acakBruno = rambutAcak(pemain.bruno, 8), rambutBruno = pemain.bruno.part["rambut"];
-  const asap = createAsap(scene), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene);
+  const peluit = createPeluit(pemain.wasit), tangga = createTangga(scene), kantor = createKantor(scene), hutan = createHutan(scene), pohon = createPohon(scene), kembang = createKembangApi(scene);
+  const asapTulis = createAsap(scene, 2600), { kunci, tepi, isi } = stadion.cahaya;
+  const cahaya = (o = {}) => { // tanpa isi = lampu sorot stadion
+    const c = { kunci: 3.3, tepi: 2.7, isi: 0.7, env: 0.62, wKunci: "#fdf8f0", wTepi: "#c4d6ff", wLangit: "#8397cf", wTanah: "#233a26", ...o };
+    kunci.intensity = c.kunci; tepi.intensity = c.tepi; isi.intensity = c.isi; scene.environmentIntensity = c.env;
+    kunci.color.set(c.wKunci); tepi.color.set(c.wTepi); isi.color.set(c.wLangit); isi.groundColor.set(c.wTanah);
+  };
+  const asap = createAsap(scene, 1100), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene), bayang = createBayang(scene);
   stage.sebelum.push((cam) => (bayang.selesai(), stadion.penonton.susun(cam)));
   return {
-    stage, stadion, meriam, pajangan, pemain, hp, bolas, syal, balon, kartu, acakFans, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang,
+    stage, stadion, meriam, pajangan, pemain, hp, bolas, syal, balon, kartu, acakFans, fans, masFans, tempat, bola, asap, kilat, percik, konfeti, bayang, peluit, tangga, kantor, hutan, pohon, kembang, asapTulis, cahaya,
+    /** tempat selain stadion: stadion disembunyikan, kabut diganti */
+    tempatLain(warna, kabut) {
+      stadion.grup.visible = false;
+      scene.fog.color.set(warna);
+      scene.fog.density = kabut;
+      scene.background.set(warna);
+    },
     /** sembunyikan semua tokoh dan kosongkan efek; adegan menampilkan yang dipakai saja */
     bersih() {
       for (const m of [...meriam, ...pajangan]) m.root.visible = false;
@@ -49,6 +67,13 @@ export function createDunia(stage) {
       bola.scale.setScalar(1);
       syal.m.visible = balon.g.visible = kartu.visible = acakFans.visible = acakBruno.visible = false;
       rambutBruno.visible = true;
+      for (const g of [peluit, tangga, kantor.g, hutan.g, pohon.g]) g.visible = false;
+      stadion.grup.visible = true;
+      scene.fog.color.set("#0a1024");
+      scene.background.set("#0a1430");
+      cahaya();
+      kembang.mulai();
+      asapTulis.mulai();
       pemain.bruno.u.gosong.value = 0;
       stadion.gawang.jauh.jaring(-1);
       stadion.gawang.dekat.jaring(-1);

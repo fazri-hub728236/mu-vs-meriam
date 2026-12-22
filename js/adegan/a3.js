@@ -57,13 +57,13 @@ export function buat(D) {
     if (t < T3.ulang) { // bola melayang masuk, dung, gol
       const u = t - T3.kena, g = getar(t, T3.kena, 0.035, 8);
       stadion.set(t, { heboh: 0.35, reaksi });
-      stadion.fokus([0, 0, GZ + 3], { rad: 6.5, arah: 0.1 });
+      stadion.fokus([0, 0, GZ + 3], { rad: 6.5, arah: 0.45 });
       pasang(t, t);
       if (t < T3.gol) jejak(D, jalan, t, 9);
       D.pasangPemain(pemain.kiper, t < T3.gol + 0.15 ? GERAK.siaga(t) : GERAK.bengong(t), { pos: [0.55, 0, GZ + 0.5], ry: 0 });
-      D.pasangPemain(pemain.bek, t < T3.kena + 0.2 ? GERAK.siaga(t, 2) : GERAK.kaget(t), { pos: [-1.9, 0, GZ + 3.4], ry: 1.1 });
+      D.pasangPemain(pemain.bek, t < T3.kena + 0.2 ? GERAK.siaga(t, 2) : GERAK.kaget(t), { pos: [-0.75, 0, GZ + 2.7], ry: 0.7 });
       const k = seg(t, T3.potong, T3.ulang, smooth);
-      stage.aim([-1.9 + 0.3 * k + g[0], 0.95 + g[1], GZ + 10.6 - 0.8 * k], [0.55 - 0.25 * k, 1.25, GZ + 4.2 - 0.4 * k], { fov: 42, turun: 0.02 });
+      stage.aim([4.5 - 0.3 * k + g[0], 0.95 + g[1], GZ + 10.4 - 0.6 * k], [1.25 - 0.35 * k, 1.2, GZ + 3.6 - 0.4 * k], { fov: 44, turun: 0.04 });
       return { focus: 6, range: 4.5, lembut: 14, bloom: 0.45 };
     }
     if (t < T3.ulangAkhir) { // ulangan gerak lambat dari dekat

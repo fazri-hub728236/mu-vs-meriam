@@ -10,12 +10,12 @@ import { clamp, lerp, out3, outBack, seg, smooth } from "./util.js";
 export const EVIDENCE = {
   // foto profil dan bilah status ponsel tidak pernah masuk potongan
   "01_jadwal": {
-    file: "assets/data/01_jadwal_mu_vs_forest.png", crop: [0, 845, 1179, 570], focus: [10, 960, 900, 450],
-    marks: { ke20: [62, 1250, 196, 140], waktu: [474, 1062, 232, 134] },
+    file: "assets/data/01_jadwal_mu_vs_forest.png", crop: [0, 992, 1179, 420], focus: [14, 1000, 1150, 405],
+    marks: { ke20: [62, 1250, 196, 140], waktu: [474, 1060, 230, 82] },
   },
   "02_klasemen": {
-    file: "assets/data/02_klasemen_mu_20.png", crop: [0, 1155, 1179, 612], focus: [0, 1399, 1140, 368],
-    marks: { mu: [12, 1650, 1118, 114], palace: [12, 1404, 1118, 114], ipswich: [12, 1527, 1118, 114], main: [604, 1650, 170, 114] },
+    file: "assets/data/02_klasemen_mu_20.png", crop: [0, 786, 1179, 981], focus: [0, 1110, 1062, 474],
+    marks: { mu: [14, 1652, 1032, 106], palace: [14, 1408, 1032, 108], ipswich: [14, 1530, 1032, 108], menang: [676, 1652, 108, 108] },
   },
 };
 
@@ -87,7 +87,7 @@ export function createCard(layer, id, image) {
         marks[name].style.display = live ? "block" : "none";
         if (!live) continue;
         const n = t - w[0];
-        marks[name].style.opacity = (0.62 + 0.38 * Math.cos(n * Math.PI * 2 * 1.6)).toFixed(3); // blinks, never fully off
+        marks[name].style.opacity = (0.86 + 0.14 * Math.cos(n * Math.PI * 2 * 1.2)).toFixed(3); // blinks, never fully off
         marks[name].style.transform = `scale(${lerp(1.25, 1, out3(clamp(n / 0.25))).toFixed(4)})`;
       }
 
@@ -95,3 +95,11 @@ export function createCard(layer, id, image) {
     },
   };
 }
+
+/** muat kedua screenshot sebelum frame pertama */
+export const muatGambar = async () => Object.fromEntries(await Promise.all(Object.entries(EVIDENCE).map(async ([id, c]) => {
+  const i = new Image();
+  i.src = c.file;
+  await i.decode();
+  return [id, i];
+})));

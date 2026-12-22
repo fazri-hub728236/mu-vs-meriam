@@ -43,3 +43,48 @@ export function buatKartuKuning(layer, saat, akhir, asal = [540, 700]) {
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(lerp(-200, (i % 2 ? 1 : -1) * 2.5, k)).toFixed(2)}deg) scale(${lerp(0.35, 1, outBack(u, 1.6)).toFixed(4)})`;
   });
 }
+
+/** NGGAK. dengan hentakan */
+export function buatNggak(layer, a, b) {
+  const e = buat(layer, "nggak", "NGGAK.");
+  return (t) => {
+    e.style.display = t >= a && t < b ? "block" : "none";
+    const u = t - a, k = outBack(clamp(u / 0.22), 1.4), g = u > 0.1 ? 20 * Math.exp(-(u - 0.1) * 9) : 0, z = seg(t, b - 0.16, b) ** 2;
+    e.style.transform = `translate(${(g * Math.sin(u * 95)).toFixed(1)}px,${(g * Math.cos(u * 81) - 1100 * z).toFixed(1)}px) rotate(${(-4 + 0.6 * Math.sin(t * 2)).toFixed(2)}deg) scale(${lerp(3, 1, k).toFixed(4)})`;
+    e.style.opacity = clamp(u * 12).toFixed(3);
+  };
+}
+
+/** gelembung komentar kosong dan pertanyaan penutup */
+export function buatKomentar(layer, T) {
+  const judul = buat(layer, "tebak", "<span>MINGGU DEPAN</span><br><span>KALAH LAWAN</span> <span class=\"apa\">APA?</span>"), kata = [...judul.querySelectorAll("span")];
+  const G = [[60, 490, 520, -3], [450, 612, 500, 2.5], [60, 740, 440, 2], [500, 862, 440, -2.5], [80, 985, 500, -1.5]].map(([x, y, w, r], i) => {
+    const e = buat(layer, `komentar${i % 2 ? " kanan" : ""}`, `<i></i><u></u><u style="width:${46 + ((i * 23) % 30)}%"></u><b>?</b>`);
+    e.style.cssText = `left:${x}px;top:${y}px;width:${w}px`;
+    return { e, r, s: T.gelembung[i] };
+  });
+  const z0 = T.pohon;
+  return (t) => {
+    const on = t >= T.tanya && t < z0, z = seg(t, z0 - 0.2, z0) ** 2;
+    judul.style.display = on ? "block" : "none";
+    judul.style.transform = `translateY(${(-700 * z).toFixed(1)}px)`;
+    kata.forEach((k, i) => (k.style.transform = `scale(${outBack(seg(t, T.kata[i], T.kata[i] + 0.25), 1.8).toFixed(4)})`));
+    G.forEach(({ e, r, s }, i) => {
+      e.style.display = on && t >= s ? "block" : "none";
+      const u = t - s;
+      e.style.transform = `translate(${((i % 2 ? 1 : -1) * 1100 * z).toFixed(1)}px,${(7 * Math.sin(t * 2 + i * 1.7)).toFixed(1)}px) rotate(${(r + Math.sin(t * 1.6 + i)).toFixed(2)}deg) scale(${outBack(clamp(u / 0.28), 2).toFixed(4)})`;
+      e.lastChild.style.transform = `scale(${(1 + 0.12 * Math.sin(t * 6 + i)).toFixed(3)})`;
+    });
+  };
+}
+
+/** kartu FOLLOW di tengah layar, tetap ada sampai film selesai */
+export function buatFollow(layer, a) {
+  const e = buat(layer, "follow", "<em>FOLLOW</em><strong>OFFSIDE</strong><strong class=\"kecil\">TIAP HARI</strong>"), tombol = e.firstChild;
+  return (t) => {
+    e.style.display = t >= a ? "block" : "none";
+    const u = t - a, k = outBack(clamp(u / 0.38), 1.5);
+    e.style.transform = `translateY(${(lerp(900, 0, k) + 6 * Math.sin(u * 1.8)).toFixed(1)}px) rotate(${(lerp(-9, 0, k) + 0.8 * Math.sin(u * 1.4)).toFixed(2)}deg)`;
+    tombol.style.transform = `scale(${(1 + 0.05 * Math.max(0, Math.sin(u * 5)) ** 2).toFixed(4)})`;
+  };
+}
