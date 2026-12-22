@@ -1,0 +1,102 @@
+{
+ "durasi_total": 143.9,
+ "fps": 30,
+ "adegan": [
+  {
+   "adegan": 1,
+   "nama": "Pembuka",
+   "mulai": 0.0,
+   "selesai": 12.65,
+   "durasi": 12.65,
+   "kata_pertama": "Manchester"
+  },
+  {
+   "adegan": 2,
+   "nama": "Kick-off",
+   "mulai": 12.65,
+   "selesai": 26.39,
+   "durasi": 13.74,
+   "kata_pertama": "Peluit"
+  },
+  {
+   "adegan": 3,
+   "nama": "Sundulan moncong",
+   "mulai": 26.39,
+   "selesai": 38.01,
+   "durasi": 11.62,
+   "kata_pertama": "Menit"
+  },
+  {
+   "adegan": 4,
+   "nama": "Penalti",
+   "mulai": 38.01,
+   "selesai": 51.07,
+   "durasi": 13.06,
+   "kata_pertama": "Akhir"
+  },
+  {
+   "adegan": 5,
+   "nama": "BOOM",
+   "mulai": 51.07,
+   "selesai": 60.53,
+   "durasi": 9.46,
+   "kata_pertama": "Empat"
+  },
+  {
+   "adegan": 6,
+   "nama": "Serangan MU",
+   "mulai": 60.53,
+   "selesai": 73.63,
+   "durasi": 13.1,
+   "kata_pertama": "Bruno"
+  },
+  {
+   "adegan": 7,
+   "nama": "Kartu kuning",
+   "mulai": 73.63,
+   "selesai": 82.44,
+   "durasi": 8.81,
+   "kata_pertama": "Karena"
+  },
+  {
+   "adegan": 8,
+   "nama": "Peluit panjang",
+   "mulai": 82.44,
+   "selesai": 94.15,
+   "durasi": 11.71,
+   "kata_pertama": "Peluit"
+  },
+  {
+   "adegan": 9,
+   "nama": "Klasemen",
+   "mulai": 94.15,
+   "selesai": 105.93,
+   "durasi": 11.78,
+   "kata_pertama": "Iya,"
+  },
+  {
+   "adegan": 10,
+   "nama": "Bruno",
+   "mulai": 105.93,
+   "selesai": 115.5,
+   "durasi": 9.57,
+   "kata_pertama": "Bruno"
+  },
+  {
+   "adegan": 11,
+   "nama": "Forest",
+   "mulai": 115.5,
+   "selesai": 126.45,
+   "durasi": 10.95,
+   "kata_pertama": "Laga"
+  },
+  {
+   "adegan": 12,
+   "nama": "Penutup",
+   "mulai": 126.45,
+   "selesai": 143.9,
+   "durasi": 17.45,
+   "kata_pertama": "Jadi,"
+  }
+ ]
+}

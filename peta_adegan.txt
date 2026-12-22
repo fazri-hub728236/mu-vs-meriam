@@ -1,0 +1,46 @@
+PETA ADEGAN 3D - "MU vs 11 MERIAM LONDON"
+Gaya: animasi 3D kartun kualitas film animasi, stadion malam yang sinematik (lampu sorot,
+kabut tipis, rumput mengilap), sama kualitasnya dengan video Mas Fans (emyuuu).
+Bingkai berita: lower-third "BERITA TERKINI" dan ticker teks berjalan di bawah, karena narator
+membaca seperti penyiar berita serius.
+Tokoh:
+- 11 MERIAM: meriam kartun beroda kayu, laras perunggu/merah, mata dan kumis tebal, ekspresi
+  songong. Warna merah-putih TANPA logo klub. Kiper = meriam paling gendut yang menutupi gawang.
+- Pemain MU: tokoh kartun berjersey merah polos TANPA logo/sponsor/wajah pemain asli.
+  "Bruno" = pemain nomor 8 dengan ban kapten.
+- Mas Fans (dari video sebelumnya) muncul di tribun sebagai cameo.
+Lokasi: stadion generik malam hari (tanpa nama/logo stadion asli), papan skor digital.
+Screenshot: tampil sebagai panel 2D melayang yang tajam dengan kotak sorot kuning, tanpa cap "BUKTI".
+
+1. Pembuka ("Manchester United lawan sebelas meriam...")
+   Kamera menyapu 11 meriam berjejer di lapangan malam, sumbu berdesis. Judul "MU vs 11 MERIAM".
+2. Kick-off ("Peluit bunyi...")
+   Pemain MU pemanasan, peregangan, selfie. Meriam langsung menembak: bola menembus kiper MU
+   dan jaring. Papan skor "7' 1-0".
+3. Sundulan moncong ("Menit tiga puluh dua...")
+   Meriam menyundul bola pakai moncong (bunyi dung logam). Papan skor "32' 2-0".
+   Bek MU bengong dengan tanda tanya besar di atas kepala.
+4. Penalti ("Akhir babak pertama...")
+   Pemain nomor 8 mencetak penalti, "2-1". Mas Fans di tribun melompat "Comeback!",
+   lalu pelan-pelan duduk lagi.
+5. BOOM ("Empat menit setelah turun minum...")
+   Dentuman meriam, "3-1". Balon harapan bertulisan "COMEBACK" di tangan Mas Fans meletus.
+6. Serangan MU ("Bruno nyundul lagi...")
+   Nomor 8 menyundul, "3-2". Lalu MU menembak bertubi-tubi; meriam kiper diam saja dan bola
+   memantul (ping). Penghitung "TEMBAKAN: 15" naik cepat.
+7. Kartu kuning ("Karena frustrasi...")
+   Empat kartu kuning keluar satu per satu; asap keluar dari telinga pemain MU sampai "meledak"
+   kartun (puff). Para meriam tenang menonton.
+8. Peluit panjang ("Peluit panjang...")
+   Para meriam menembakkan kembang api; asapnya membentuk tulisan "JURU KUNCI".
+9. Klasemen ("Iya, MU sekarang resmi peringkat dua puluh...")
+   Panel 02_klasemen_mu_20.png: sorot baris MU (20), lalu Palace (18) dan Ipswich (19) di atasnya.
+10. Bruno ("Bruno cetak dua gol...")
+    Kantor kecil gelap: nomor 8 sendirian sibuk mengetik dan mengangkat tumpukan berkas,
+    pemain lain tidur di meja. Papan "BANGKRUT" bergoyang di dinding.
+11. Forest ("Laga berikutnya lawan Nottingham Forest...")
+    Panel 01_jadwal_mu_vs_forest.png: sorot "Man Utd ke-20" dan "27/12 23.30". Lalu bus merah
+    polos masuk hutan gelap dan berputar-putar di depan papan arah yang membingungkan.
+12. Penutup ("Jadi, MU bisa menang...")
+    Tanda tanya besar dan sebuah pohon kartun melambai ("Pohon?"). Kartu FOLLOW
+    "OFFSIDE TIAP HARI", lalu meriam menembakkan konfeti saat "Dadah, juru kunci!".

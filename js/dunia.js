@@ -1,0 +1,53 @@
+// Isi dunia yang dipakai semua adegan: 11 meriam, 6 pemain MU (+ kiper), Mas Fans, bola, efek.
+import * as THREE from "three";
+import { buatBola, createStadion, kursi, TAMU } from "./stadion.js";
+import { createMeriam } from "./meriam.js";
+import { createHP, createPemain } from "./pemain.js";
+import { createMasFans } from "./masfans.js";
+import { createAsap, createKilat, createKonfeti, createPercik } from "./efek.js";
+
+export const PEMAIN = {
+  bruno: { nomor: 8, rambut: "jambul", warnaRambut: "#6a4a38", jenggot: 0.9, kapten: true, tinggi: 1.12 },
+  bek: { nomor: 5, rambut: "cepak", kulit: "#7a5a4a", tinggi: 1.2 },
+  sayap: { nomor: 10, rambut: "keriting", kulit: "#a8806a", warnaRambut: "#888888", tinggi: 1.06 },
+  botak: { nomor: 3, rambut: "gundul", jenggot: 1, tinggi: 1.15 },
+  kuncir: { nomor: 7, rambut: "kuncir", warnaRambut: "#ffcf8a", tinggi: 1.1 },
+  kiper: { nomor: 1, kiper: true, rambut: "cepak", kulit: "#c9a08c", tinggi: 1.18 },
+};
+
+export function createDunia(stage) {
+  const { scene } = stage, stadion = createStadion(stage);
+  const meriam = Array.from({ length: 11 }, (_, i) => createMeriam(scene, { benih: i + 1, besar: i === 5 ? 1.5 : 1, warna: i % 2 ? "perunggu" : "besi" }));
+  const pajangan = stadion.alas.map((a, i) => {
+    const m = createMeriam(a, { benih: 20 + i, warna: i ? "perunggu" : "besi" });
+    m.root.scale.setScalar(1.35);
+    return m;
+  });
+  const pemain = Object.fromEntries(Object.entries(PEMAIN).map(([k, o]) => [k, createPemain(scene, o)]));
+  const hp = createHP(pemain.kuncir);
+  const fans = new THREE.Group(), masFans = createMasFans(fans);
+  const tempat = kursi(TAMU.kursi.tk, TAMU.kursi.baris, TAMU.kursi.th);
+  fans.position.set(...tempat.pos);
+  fans.rotation.y = tempat.ry;
+  scene.add(fans);
+  for (const j of [0, 0.9, 1.8, 2.7]) stadion.kosongkan(tempat.pos[0] + Math.sin(tempat.ry) * j, tempat.pos[2] + Math.cos(tempat.ry) * j, 0.62 + 0.05 * j);
+  const bola = buatBola(scene);
+  const asap = createAsap(scene), kilat = createKilat(scene), percik = createPercik(scene), konfeti = createKonfeti(scene);
+  return {
+    stage, stadion, meriam, pajangan, pemain, hp, fans, masFans, tempat, bola, asap, kilat, percik, konfeti,
+    /** sembunyikan semua tokoh dan kosongkan efek; adegan menampilkan yang dipakai saja */
+    bersih() {
+      for (const m of [...meriam, ...pajangan]) m.root.visible = false;
+      for (const p of Object.values(pemain)) p.luar.visible = false;
+      fans.visible = hp.visible = bola.visible = false;
+      stadion.gawang.jauh.jaring(-1);
+      stadion.gawang.dekat.jaring(-1);
+      kilat(-1, [0, 0, 0]);
+      konfeti(-1, []);
+      asap.mulai();
+      percik.mulai();
+    },
+    pasangMeriam: (m, p) => ((m.root.visible = true), m.apply(p)),
+    pasangPemain: (p, q, letak) => ((p.luar.visible = true), p.apply(q, letak)),
+  };
+}

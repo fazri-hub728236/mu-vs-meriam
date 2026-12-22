@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>MU vs 11 Meriam</title>
+    <link rel="stylesheet" href="css/film.css" />
+    <script src="lib/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="uji-15-detik" data-start="0" data-duration="15" data-width="1080" data-height="1920" data-fps="30">
+      <div id="world" class="clip" data-start="0" data-duration="15" data-track-index="0"><canvas id="c3d" width="1080" height="1920"></canvas></div>
+      <div id="panel" class="clip" data-start="0" data-duration="15" data-track-index="1" data-layout-allow-overflow data-layout-allow-overlap></div>
+      <div id="berita" class="clip" data-start="0" data-duration="15" data-track-index="2" data-layout-allow-overflow data-layout-allow-overlap></div>
+      <div id="judul" class="clip" data-start="0" data-duration="15" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap></div>
+      <div id="caption" class="clip" data-start="0" data-duration="15" data-track-index="4" data-track-kind="captions" data-layout-allow-overflow data-layout-allow-overlap></div>
+      <audio id="narasi" src="voice.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+      <audio id="musik" src="audio/musik.mp3" data-start="0" data-duration="15" data-track-index="6" data-volume="0.13"></audio>
+      <audio id="sfx-001" src="audio/sfx/penonton_ramai.mp3" data-start="0" data-duration="15" data-track-index="8" data-volume="0.07" title="suasana stadion"></audio>
+      <audio id="sfx-002" src="audio/sfx/impact.mp3" data-start="0.12" data-duration="1.3" data-track-index="9" data-volume="0.2" title="1: judul MU"></audio>
+      <audio id="sfx-003" src="audio/sfx/whoosh.mp3" data-start="1.38" data-duration="0.6" data-track-index="10" data-volume="0.35" title="1: masuk stadion"></audio>
+      <audio id="sfx-004" src="audio/sfx/impact.mp3" data-start="1.84" data-duration="1.3" data-track-index="9" data-volume="0.3" title="1: judul 11 MERIAM"></audio>
+      <audio id="sfx-005" src="audio/sfx/whoosh.mp3" data-start="3.3" data-duration="0.6" data-track-index="9" data-volume="0.25" title="1: judul keluar"></audio>
+      <audio id="sfx-006" src="audio/sfx/ding.mp3" data-start="8.7" data-duration="1.2" data-track-index="9" data-volume="0.14" title="1: Bruno berkedip"></audio>
+      <audio id="sfx-007" src="audio/sfx/sorakan_gol.mp3" data-start="9.4" data-duration="1.2" data-track-index="10" data-volume="0.12" title="1: Mas Fans melompat"></audio>
+      <audio id="sfx-008" src="audio/sfx/sumbu.mp3" data-start="10.45" data-duration="1.2" data-track-index="9" data-volume="0.4" title="1: sumbu"></audio>
+      <audio id="sfx-009" src="audio/sfx/sumbu.mp3" data-start="11.55" data-duration="1.1" data-track-index="10" data-volume="0.4" title="1: sumbu"></audio>
+      <audio id="sfx-010" src="audio/sfx/peluit_kickoff.mp3" data-start="12.66" data-duration="1.1" data-track-index="9" data-volume="0.5" title="2: kick-off"></audio>
+    </div>
+    <script>
+      // Semua gerak digambar dari waktu hf-seek di js/film.js; timeline kosong ini hanya membawa durasi.
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 15 }, 0);
+      window.__timelines["uji-15-detik"] = tl;
+    </script>
+    <script type="module" src="js/film.js"></script>
+  </body>
+</html>
