@@ -7,7 +7,7 @@ Video komedi kartun 3D vertikal (1080x1920, 30 fps, 143,9 detik) dengan HyperFra
 - `captions.json` dan `scenes.json` dibuat oleh `tools/buat_sinkron.py`; `index.html` dan `tests/uji.html` oleh `node tools/buat_html.mjs`.
 - Semua gerak digambar hanya dari waktu `hf-seek`, jadi hasil render selalu sama.
 
-Status: adegan 1 dan 2 selesai. Adegan 3 sampai 12 masih memakai gambar sementara (meriam diam di stadion, dengan caption).
+Status: adegan 1 sampai 12 dan audio selesai. Video penuh belum dirender (menunggu persetujuan). Efek suara diatur di `sfx_cues.json`, lalu jalankan `node tools/buat_html.mjs`.
 
 ## Aturan meriam (menggantikan deskripsi meriam di peta_adegan.txt)
 

@@ -31,8 +31,8 @@ export function createTangga(parent) {
   ANAK.forEach(([x, h], i) => {
     mesh(rbox(0.96, h, 1.1, 0.03), std(["#b3121f", "#d9dde6", "#f2f4f8"][i], 0.45), g, { pos: [x, h / 2, 0] });
     mesh(rbox(1.0, 0.07, 1.16, 0.03), std("#ffd21c", 0.35), g, { pos: [x, h - 0.01, 0] });
-    const s = Math.min(0.62, h * 0.85);
-    if (i) mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: label(String(20 - i), 256, 256, { px: 200, warna: "#14161f" }), transparent: true }), g, { pos: [x, h / 2 - 0.03, 0.556], cast: false, receive: false });
+    const s = h * 0.62;
+    if (i) mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: label(String(20 - i), 256, 256, { px: 200, warna: "#14161f" }), transparent: true }), g, { pos: [x, h - 0.03 - s * 0.46, 0.556], cast: false, receive: false });
   });
   return g;
 }
